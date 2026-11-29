@@ -49,18 +49,21 @@ describe('FlowerFieldBoardUI', () => {
     expect(board.style.gridTemplateRows).toMatch(TRACKS(3));
   });
 
-  it('draws a flag on a cell somebody flagged, and no number or glyph with it', () => {
+  it('draws a flag on a cell somebody flagged, in their colour, and no number or glyph with it', () => {
     render(<FlowerFieldBoardUI {...baseProps} flags={{ '0-0': 'friend' }} profiles={profiles} />);
 
     const cell = screen.getByRole('button', { name: 'R1 C1: flag' });
-    expect(cell.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    const flag = cell.querySelector('svg');
+    expect(flag).toHaveAttribute('aria-hidden', 'true');
+    expect(flag).toHaveClass('text-[var(--player-teal)]');
+    expect(flag!.querySelector('path[fill="currentColor"]')).toBeInTheDocument();
     expect(cell).toHaveTextContent('');
   });
 
-  it('draws the flag of a player the page does not know, and takes no name from the prototype', () => {
+  it('draws the flag of a player the page does not know in the colour of the theme, and takes no name from the prototype', () => {
     render(<FlowerFieldBoardUI {...baseProps} flags={{ '0-0': 'constructor' }} profiles={{}} />);
 
-    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).querySelector('svg')).toHaveClass('text-[var(--number-player)]');
   });
 
   it('shows no flag on a cell that is open', () => {

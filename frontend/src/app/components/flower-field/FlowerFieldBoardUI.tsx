@@ -149,7 +149,7 @@ export function FlowerFieldBoardUI({ size, grid, flags, mines, exploded, selecte
               )}
             >
               {!isTidy && flagger === null && contentOf(value, isMine)}
-              {!isTidy && flagger !== null && <FlagArt className={cn("absolute inset-[20%] size-[60%]", flagger === highlightedAlias && 'motion-safe:animate-pulse')} />}
+              {!isTidy && flagger !== null && <FlagArt cloth="currentColor" className={cn("absolute inset-[20%] size-[60%]", styleOf(flagger).head, flagger === highlightedAlias && 'motion-safe:animate-pulse')} />}
               {isMine && !isTidy && <BeeArt className="absolute inset-[6%] size-[88%]" />}
               {bloom && (
                 <FlowerArt

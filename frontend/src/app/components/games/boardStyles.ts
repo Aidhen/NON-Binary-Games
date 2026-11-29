@@ -23,12 +23,12 @@ export const BOARD_FIT = "max-sm:mx-auto max-sm:max-w-[max(18rem,calc(100svh-24r
 
 /**
  * The box the cards of the Memory are laid out in. A phone gives it the height that is left of the screen once the
- * header, the players, the toolbar and the counter have their share (about 21rem), never less than 16rem, and the
+ * header, the players, the toolbar and the counter have their share (about 17rem), never less than 16rem, and the
  * page measures it to pick how many cards go on a row. A larger screen gets a box as tall as the screen allows, up
  * to 44rem, and wider than the other boards. In svh, for the reason given for BOARD_FIT: here a new height would also
  * pick a new number of columns, so the cards would move around, not only change size.
  */
-export const MEMORY_FIT = "w-full max-sm:h-[max(16rem,calc(100svh-21rem))] sm:h-[clamp(20rem,calc(100svh-26rem),44rem)]";
+export const MEMORY_FIT = "w-full max-sm:h-[max(16rem,calc(100svh-17rem))] sm:h-[clamp(20rem,calc(100svh-26rem),44rem)]";
 
 /** The cards are tall, like tarot cards: 3 wide for 4 high. */
 const CARD_RATIO = 3 / 4;

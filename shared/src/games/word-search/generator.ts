@@ -79,6 +79,8 @@ export function warmUpWordSearch(forbidden: readonly string[]): void {
  * Every word to find is in the grid exactly once, in any of the 8 directions even where the level does not use them (a
  * player may select a word from either end), and no word contains another.
  * `forbidden` is what the grid must never spell: the server keeps that list, so that it does not travel to the page with the rest of this package.
+ * It must be the same array from one call to the next: the tables are cached on the array itself, so a new array, even with
+ * the same words, builds them again (about 60 ms) and keeps them for as long as that array lives.
  * It throws when it could not finish in time (a number of tries, or a few milliseconds).
  */
 export function generateWordSearch(difficulty: Difficulty, language: WordLanguage, forbidden: readonly string[]): WordSearchPuzzle {

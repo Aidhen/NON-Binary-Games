@@ -5,7 +5,7 @@ import { PLAYER_COLORS } from '@nbg/shared';
 import type { PlayerColor, PlayerProfile } from '@nbg/shared';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { PLAYER_COLOR_STYLES } from '@/lib/playerPalette';
-import { AnimalArt } from '@nbg/art';
+import { AnimalArt, CheckArt } from '@nbg/art';
 import { animalArtId, playerName } from '@/lib/playerNames';
 import { cn } from '@/lib/utils';
 
@@ -34,7 +34,7 @@ export function ColorPicker({ id, current, others, onPick, onClose }: Readonly<C
   const markOf = (color: PlayerColor, owner: PlayerProfile | undefined) => {
     // Paper-colored head: on a swatch of their own color it would melt into it.
     if (owner) return <AnimalArt animal={animalArtId(owner.animal)} className="size-5 text-[var(--paper)]" />;
-    if (color === current) return <span aria-hidden="true" className="text-[var(--bg)]">✓</span>;
+    if (color === current) return <CheckArt className="size-6" />;
     return null;
   };
 

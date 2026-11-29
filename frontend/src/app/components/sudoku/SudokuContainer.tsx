@@ -10,6 +10,7 @@ import { EmoteOverlay } from '../emotes/EmoteOverlay';
 import { PlayerBar } from '../players/PlayerBar';
 import { GameOverCard } from '../play/GameOverCard';
 import { GameToolbar } from '../play/GameToolbar';
+import { PencilArt } from '@nbg/art';
 import { cn } from '@/lib/utils';
 import { BOARD_FIT } from '../games/boardStyles';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
@@ -281,7 +282,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   if (joinError) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-4 text-center">
+      <div className="flex flex-col items-center gap-4 text-center">
         <p className="text-lg font-bold text-[var(--title-text)]">
           {t(joinErrorMessages[joinError])}
         </p>
@@ -298,7 +299,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   return (
     <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
+      <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
 
@@ -345,7 +346,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
                 : "bg-[var(--numpad-background)] text-[var(--subtitle-text)] border-2 border-transparent hover:bg-[var(--numpad-hover)]"
             )}
           >
-            <span className="text-lg">✎</span>
+            <PencilArt className="size-6" />
             {t('sudoku.notesMode')} {isNotesMode ? 'ON' : 'OFF'}
           </button>
         </div>

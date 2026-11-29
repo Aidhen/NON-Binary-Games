@@ -32,6 +32,12 @@ describe('RoomHeader', () => {
     expect(onVoteTable).toHaveBeenCalledExactlyOnceWith(true);
   });
 
+  it('keeps the way back on one line on a phone', () => {
+    renderHeader([]);
+
+    expect(screen.getByRole('button', { name: 'Back to the table' })).toHaveClass('whitespace-nowrap');
+  });
+
   it('says who asks to go back, and lets the player go with them', () => {
     renderHeader([fox.alias]);
 
@@ -62,7 +68,7 @@ describe('RoomHeader', () => {
     renderHeader([koala.alias, fox.alias]);
 
     expect(screen.queryByRole('button', { name: 'Go back' })).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('2 of 3 want to go back to the table');
+    expect(screen.getByText('2 of 3 want to go back to the table')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: "I'd rather stay" }));
     expect(onVoteTable).toHaveBeenCalledExactlyOnceWith(false);
   });

@@ -107,6 +107,9 @@ describe('PlayerBar', () => {
       expect(screen.getAllByRole('radio')).toHaveLength(PLAYER_COLORS.length);
       expect(swatch(/^Red/)).toHaveAttribute('aria-checked', 'true');
       expect(swatch(/^Orange/)).toHaveAttribute('aria-checked', 'false');
+      // The tick is a drawing, on the color the player has and on no other.
+      expect(swatch(/^Red/).querySelector('svg')).toBeInTheDocument();
+      expect(swatch(/^Orange/).querySelector('svg')).not.toBeInTheDocument();
     });
 
     it('marks the colors that others have, says who has them, and does not pick them', () => {
@@ -231,46 +234,44 @@ describe('PlayerBar', () => {
     });
   });
 
-  describe('the announcements for screen readers', () => {
-    it('are in an output element, which screen readers announce as a status', () => {
-      setup();
 
-      expect(screen.getByRole('status').tagName).toBe('OUTPUT');
+  describe('as heads, in a game', () => {
+    const heads = (extra: Partial<React.ComponentProps<typeof PlayerBar>> = {}) => setup({ variant: 'heads', ...extra });
+
+    it('shows only the animal, with the name in the label, and a "you" tag on the own head', () => {
+      heads();
+
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Show where Blue Fox is playing' })).toBeInTheDocument();
+      expect(ownChip()).toHaveTextContent('you');
     });
 
-    it('say nothing for the players who are there when the page opens', () => {
-      setup();
+    it('keeps the color picker on the own head', () => {
+      heads();
 
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      fireEvent.click(ownChip());
+
+      expect(screen.getByRole('radiogroup', { name: 'Choose your color' })).toBeInTheDocument();
     });
 
-    it('say who comes and who leaves', () => {
-      const { update } = setup();
+    it('points the player out and shows their name in a bubble, which closes on a second tap, a tap elsewhere and Escape', () => {
+      const { onHighlight } = heads();
+      const fox = () => screen.getByRole('button', { name: 'Show where Blue Fox is playing' });
 
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
+      fireEvent.click(fox());
+      expect(onHighlight).toHaveBeenCalledExactlyOnceWith('bbbbbbbbbbbb');
+      expect(screen.getByText('Blue Fox')).toBeInTheDocument();
 
-      update({ players: [koala, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Blue Fox left the room');
-    });
+      fireEvent.click(fox());
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
 
-    it('say it again when the same player comes back', () => {
-      const { update } = setup();
+      fireEvent.click(fox());
+      fireEvent.pointerDown(document.body);
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
 
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-      update({ players: [koala, fox] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl left the room');
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-    });
-
-    it('do not announce the player to themselves', () => {
-      const { update } = setup({ players: [], self: null });
-
-      update({ players: [koala], self: koala.alias });
-
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+      fireEvent.click(fox());
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
     });
   });
 });

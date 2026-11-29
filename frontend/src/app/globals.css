@@ -89,14 +89,17 @@
   --accent-ink: #ffffff;
   --box-lid: #2563eb;
   --box-lid-ink: #ffffff;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #5b8def;
-  --lid-takuzu-a: #14b8a6;
-  --lid-takuzu-b: #f97316;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #e0603f;
   --lid-flower-field: #3f9e8f;
   --lid-word-search: #f2b544;
   --lid-memory: #a58bf0;
+  /* The tiles of the Takuzu cover, the same in every theme like the colors of the drawings: 0s mint with teal ink, 1s sand with brown ink. */
+  --takuzu-zero-bg: #cdefe8;
+  --takuzu-zero-ink: #1f6f63;
+  --takuzu-one-bg: #ffe0a8;
+  --takuzu-one-ink: #7a3a10;
   /* The felt the cards lie on, and the rim that outlines a card on it. */
   --memory-felt: #d4ccdd;
   --memory-rim: #3A2E3F;
@@ -168,11 +171,9 @@
   --accent-ink: #020617;
   --box-lid: #60a5fa;
   --box-lid-ink: #020617;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #4f7fdc;
-  --lid-takuzu-a: #0f9f90;
-  --lid-takuzu-b: #e8680f;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #d4552f;
   --lid-flower-field: #338a7c;
   --lid-word-search: #e0a236;
   --lid-memory: #8f74e0;
@@ -198,7 +199,7 @@
 [data-theme="retro"] {
   --bg: #f4ecd8;
   --title-text: #4a3c31;
-  --subtitle-text: #776556;
+  --subtitle-text: #6b5b4d;
   
   --grid-border-outer: #4a3c31;
   --grid-border-inner: #d1bfae;
@@ -244,11 +245,9 @@
   --accent-ink: #ffffff;
   --box-lid: #92400e;
   --box-lid-ink: #fbf6e9;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #6485c2;
-  --lid-takuzu-a: #3e9f8e;
-  --lid-takuzu-b: #e0782f;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #d9703a;
   --lid-flower-field: #4e9a82;
   --lid-word-search: #e3b24a;
   --lid-memory: #9a84c9;
@@ -276,7 +275,7 @@
   --art-halo: rgb(255 247 232 / 0.75);
   --bg: #000000;
   --title-text: #ffffff;
-  --subtitle-text: #808080;
+  --subtitle-text: #8c8c8c;
   
   --grid-border-outer: #666666;
   --grid-border-inner: #222222;
@@ -322,14 +321,12 @@
   --accent-ink: #000000;
   --box-lid: #ffffff;
   --box-lid-ink: #000000;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #4a78d6;
-  --lid-takuzu-a: #12a898;
-  --lid-takuzu-b: #f26b10;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #ee6420;
   --lid-flower-field: #2f8f80;
   --lid-word-search: #e8ac3a;
-  --lid-memory: #8467d6;
+  --lid-memory: #896cdb;
   /* The felt the cards lie on, and the rim that outlines a card on it. */
   --memory-felt: #262626;
   --memory-rim: rgba(255, 247, 232, 0.75);
@@ -403,11 +400,9 @@
   --accent-ink: #ffffff;
   --box-lid: #fcf434;
   --box-lid-ink: #1a1a1a;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #7b8deb;
-  --lid-takuzu-a: #14b8a6;
-  --lid-takuzu-b: #f97316;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #f97316;
   --lid-flower-field: #3f9e8f;
   --lid-word-search: #f7d84a;
   --lid-memory: #b39cf5;
@@ -436,13 +431,6 @@
   --animate-float: float 2.5s ease-out forwards;
   /* The flowers of a cleared Flower Field. Only transform and opacity move, which a phone animates cheaply. */
   --animate-bloom: bloom 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  /* A sparkle that pops once, on the card that ends a game. */
-  --animate-pop: pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms both;
-
-  @keyframes pop {
-    0% { transform: scale(0) rotate(-30deg); opacity: 0; }
-    100% { transform: scale(1) rotate(0); opacity: 1; }
-  }
 
   @keyframes bloom {
     0% { transform: scale(0); opacity: 0; }
@@ -612,3 +600,53 @@ body::after {
 
 /* The ring of a card somebody holds fades in its last seconds, before the card turns back. */
 .memory-ring { animation: memory-ring-fade 3000ms linear forwards; }
+
+/*
+ * The two tiles of the logo bumping (TilesArt in @nbg/art): snappy on the Copy link button, soft on the card
+ * that ends a game. Transform and opacity only. Nothing moves unless is-go is on, and the happy faces stay while it is.
+ */
+.nbg-tiles { overflow: visible; }
+.nbg-tiles .tl, .nbg-tiles .tr { transform-origin: 0 0; }
+.nbg-tiles .faces-happy { opacity: 0; }
+.nbg-tiles.is-go .faces-idle { opacity: 0; }
+.nbg-tiles.is-go .faces-happy { opacity: 1; }
+
+/* One bump for both speeds, from the first preview: lean back, knock, bounce, settle. */
+@keyframes nbg-bump-l {
+  0% { transform: translate(9.6px, 22px) rotate(-6deg); }
+  22% { transform: translate(7.8px, 22.6px) rotate(-13deg); }
+  48% { transform: translate(11.8px, 21.4px) rotate(4deg); }
+  70% { transform: translate(8.8px, 20.4px) rotate(-9deg); }
+  86% { transform: translate(10.1px, 22.2px) rotate(-5deg); }
+  100% { transform: translate(9.6px, 22px) rotate(-6deg); }
+}
+@keyframes nbg-bump-r {
+  0% { transform: translate(30.4px, 22px) rotate(6deg); }
+  22% { transform: translate(32.2px, 22.6px) rotate(13deg); }
+  48% { transform: translate(28.2px, 21.4px) rotate(-4deg); }
+  70% { transform: translate(31.2px, 20.4px) rotate(9deg); }
+  86% { transform: translate(29.9px, 22.2px) rotate(5deg); }
+  100% { transform: translate(30.4px, 22px) rotate(6deg); }
+}
+@keyframes nbg-happy-snappy { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes nbg-idle-snappy { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes nbg-happy-soft { 0%, 50% { opacity: 0; } 56%, 100% { opacity: 1; } }
+@keyframes nbg-idle-soft { 0%, 50% { opacity: 1; } 56%, 100% { opacity: 0; } }
+
+/* The bump only for whoever has not asked their system for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nbg-tiles.is-snappy.is-go .tl { animation: nbg-bump-l 450ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-snappy.is-go .tr { animation: nbg-bump-r 450ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-snappy.is-go .faces-happy { animation: nbg-happy-snappy 450ms linear both; }
+  .nbg-tiles.is-snappy.is-go .faces-idle { animation: nbg-idle-snappy 450ms linear both; }
+  .nbg-tiles.is-soft.is-go .tl { animation: nbg-bump-l 800ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-soft.is-go .tr { animation: nbg-bump-r 800ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-soft.is-go .faces-happy { animation: nbg-happy-soft 800ms linear both; }
+  .nbg-tiles.is-soft.is-go .faces-idle { animation: nbg-idle-soft 800ms linear both; }
+}
+
+/* Reduced motion: no travel. The tiles touch and the faces are happy. */
+@media (prefers-reduced-motion: reduce) {
+  .nbg-tiles.is-go .tl { transform: translate(11.8px, 22px) rotate(3deg); }
+  .nbg-tiles.is-go .tr { transform: translate(28.2px, 22px) rotate(-3deg); }
+}

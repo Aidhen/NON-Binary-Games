@@ -20,7 +20,7 @@ export function WakeStatus({ status, onRetry, children }: Readonly<WakeStatusPro
   const isSlow = status === 'waking' || status === 'failed';
 
   return (
-    <div role="status" className="flex w-full flex-col items-center gap-3 text-center">
+    <div className="flex w-full flex-col items-center gap-3 text-center">
       {!isSlow && (
         <p className="flex items-center gap-2 rounded-full bg-[var(--paper)] px-4 py-2 text-sm font-bold text-[var(--subtitle-text)] shadow-[var(--shadow-paper-sm)]">
           <span aria-hidden="true" className="size-2 rounded-full bg-[var(--accent)] motion-safe:animate-pulse" />

@@ -17,7 +17,7 @@ export default function PlayRoomPage() {
 
   if (!parsedRoomId.success) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-4 p-4 text-center sm:p-8">
+      <div className="flex flex-col items-center gap-4 p-4 text-center sm:p-8">
         <p className="text-lg font-bold text-[var(--title-text)]">{t('sudoku.invalidRoom')}</p>
         <button type="button" onClick={openNewRoom} className={BUTTON_PRIMARY}>{t('home.create')}</button>
         <Link href="/" className="font-bold text-[var(--subtitle-text)] underline hover:text-[var(--title-text)]">

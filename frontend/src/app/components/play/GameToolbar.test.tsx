@@ -34,4 +34,5 @@ describe('GameToolbar', () => {
 
     expect(onToggleSettings).toHaveBeenCalledOnce();
   });
+
 });

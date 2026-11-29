@@ -18,7 +18,7 @@ interface RoomHeaderProps {
   onVoteTable: (wantsTable: boolean) => void;
 }
 
-const SECONDARY = "cursor-pointer rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-bold sm:px-3.5 sm:py-2 sm:text-sm shadow-[var(--shadow-paper-sm)] transition-transform duration-150 motion-reduce:transition-none active:translate-y-0.5";
+const SECONDARY = "cursor-pointer whitespace-nowrap rounded-[var(--radius-control)] px-2 py-1.5 text-xs font-bold sm:px-3.5 sm:py-2 sm:text-sm shadow-[var(--shadow-paper-sm)] transition-transform duration-150 motion-reduce:transition-none active:translate-y-0.5";
 
 /**
  * The room above a game, in one row: its label, the button that copies the link for whoever still has to come,
@@ -42,14 +42,14 @@ export function RoomHeader({ roomId, players, self, tableVotes, onVoteTable }: R
   const nameList = names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${t('lobby.and')} ${names.at(-1)}`;
 
   return (
-    <header className="mb-3 flex w-full max-w-[500px] flex-col gap-2 rounded-[var(--radius-paper)] bg-[var(--paper)] px-3 py-2 shadow-[var(--shadow-paper)] sm:mb-6 sm:px-4 sm:py-3">
-      <div className="flex items-center justify-between gap-2">
+    <header className="mb-3 flex w-full max-w-[500px] flex-col gap-2 rounded-[var(--radius-paper)] bg-[var(--paper)] px-2.5 py-2 shadow-[var(--shadow-paper)] sm:mb-6 sm:px-4 sm:py-3">
+      <div className="flex items-center justify-between gap-1.5 sm:gap-2">
         <h1 className="font-display text-lg font-extrabold leading-tight">
-          <span aria-hidden="true" className="sr-only sm:not-sr-only">{t('sudoku.room')}: </span>
-          <RoomCode roomId={roomId} iconClassName="size-6 sm:size-7" className="align-middle" />
+          <span aria-hidden="true" className="hidden sm:inline">{t('sudoku.room')}: </span>
+          <RoomCode roomId={roomId} iconClassName="size-5 sm:size-7" className="align-middle" />
         </h1>
-        <div className="flex items-center gap-2">
-          <CopyLinkButton className="px-2.5 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm" />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <CopyLinkButton className="px-2 py-1.5 text-xs sm:px-3.5 sm:py-2 sm:text-sm" />
           {!isAsked && (
             <button
               type="button"
@@ -73,9 +73,9 @@ export function RoomHeader({ roomId, players, self, tableVotes, onVoteTable }: R
         </fieldset>
       )}
 
-      <output className="text-sm font-bold text-[var(--subtitle-text)] empty:hidden">
+      <p className="text-sm font-bold text-[var(--subtitle-text)] empty:hidden">
         {tableVotes.length > 0 && !isAsked && t('lobby.backProgress').replace('{count}', String(tableVotes.length)).replace('{total}', String(players.length))}
-      </output>
+      </p>
     </header>
   );
 }

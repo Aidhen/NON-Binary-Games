@@ -92,12 +92,11 @@ describe('Lobby', () => {
     expect(onVote).toHaveBeenCalledExactlyOnceWith('first');
   });
 
-  it('does not take the vote of another player for the vote of this one, and says how the choice is going', () => {
+  it('does not take the vote of another player for the vote of this one, and says who wants what', () => {
     renderLobby({ votes: [{ alias: fox.alias, game: 'first' as GameId }] });
 
     expect(openButton()).toHaveAccessibleName('Open games.first.title');
     expect(screen.getByText('Blue Fox wants games.first.title')).toBeInTheDocument();
-    expect(box('first')).toHaveTextContent('1 of 2 votes');
   });
 
   it('keeps a game that is only announced closed: it is not a button and cannot be picked', () => {
@@ -112,6 +111,25 @@ describe('Lobby', () => {
     renderLobby({ games: [soon('later')] });
 
     expect(openButton()).toBeDisabled();
+  });
+
+  it('puts the room strip before the boxes, and the invite line only when the player is alone', () => {
+    const view = renderLobby({ players: [koala] });
+
+    const strip = screen.getByRole('region', { name: 'Your room' });
+    expect(strip.compareDocumentPosition(screen.getByRole('list', { name: 'Games' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Send the link to whoever you want at the table.')).toBeInTheDocument();
+    expect(within(strip).getByRole('button', { name: /Copy link/ })).toBeInTheDocument();
+
+    view.rerender(<Lobby roomId={ROOM} games={oneGame} players={[koala, fox]} self={koala.alias} votes={[]} status="connected" onRetry={onRetry} onVote={onVote} onPickColor={vi.fn()} />);
+    expect(screen.queryByText('Send the link to whoever you want at the table.')).not.toBeInTheDocument();
+  });
+
+  it('keeps the boxes in one row from 1000px, wrapped from 640px and swiping below', () => {
+    renderLobby();
+
+    const row = screen.getByRole('list', { name: 'Games' });
+    expect(row).toHaveClass('overflow-x-auto', 'sm:flex-wrap', 'min-[1000px]:flex-nowrap');
   });
 
   it('shows the table but lets nobody vote until the room has answered, and says it is waiting', () => {

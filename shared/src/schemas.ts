@@ -103,6 +103,16 @@ export const wordSearchLanguagePayloadSchema = z.object({
   language: wordLanguageSchema,
 });
 
+/** The change a yes answers: a yes names it, so that it cannot count for another one that took its place. */
+export const wordSearchChangeSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('restart'), difficulty: difficultySchema }),
+  z.object({ kind: z.literal('language'), language: wordLanguageSchema }),
+]);
+
+export const wordSearchAgreePayloadSchema = z.object({
+  change: wordSearchChangeSchema,
+});
+
 export type CellUpdatePayload = z.infer<typeof cellUpdatePayloadSchema>;
 /** `ok: false` means the server did not apply the move, so the client must resynchronize. */
 export interface CellUpdateResult {
@@ -117,6 +127,7 @@ export type SelectCellPayload = z.infer<typeof selectCellPayloadSchema>;
 export type FlowerFieldCellPayload = z.infer<typeof flowerFieldCellPayloadSchema>;
 export type FlowerFieldModePayload = z.infer<typeof flowerFieldModePayloadSchema>;
 export type WordSearchSelectPayload = z.infer<typeof wordSearchSelectPayloadSchema>;
+export type WordSearchAgreePayload = z.infer<typeof wordSearchAgreePayloadSchema>;
 export type WordSearchLanguagePayload = z.infer<typeof wordSearchLanguagePayloadSchema>;
 export type MemoryFlipPayload = z.infer<typeof memoryFlipPayloadSchema>;
 
@@ -142,6 +153,7 @@ export const flowerFieldCellArgsSchema = z.tuple([flowerFieldCellPayloadSchema])
 export const flowerFieldModeArgsSchema = z.tuple([flowerFieldModePayloadSchema]);
 export const wordSearchSelectArgsSchema = z.tuple([wordSearchSelectPayloadSchema]);
 export const wordSearchLanguageArgsSchema = z.tuple([wordSearchLanguagePayloadSchema]);
+export const wordSearchAgreeArgsSchema = z.tuple([wordSearchAgreePayloadSchema]);
 export const memoryFlipArgsSchema = z.tuple([memoryFlipPayloadSchema]);
 export const restartGameArgsSchema = z.tuple([difficultySchema]);
 export const sendEmoteArgsSchema = z.tuple([emoteSchema]);

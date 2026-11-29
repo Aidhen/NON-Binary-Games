@@ -1,8 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import type { DifficultyLevel, GameStartedPayload, WordLanguage, WordSearchCell, WordSearchFound } from '@nbg/shared';
+import type { DifficultyLevel, GameStartedPayload, WordLanguage, WordSearchCell, WordSearchFound, WordSearchRequest } from '@nbg/shared';
 import { WordSearchBoardUI } from './WordSearchBoardUI';
 import { WordSearchSettingsPanel } from './WordSearchSettingsPanel';
+import { WordSearchRequestCard } from './WordSearchRequestCard';
 import { hiddenWordOf } from './hiddenWord';
 import { ServerLoader } from '../loader/ServerLoader';
 import { EmoteBar } from '../emotes/EmoteBar';
@@ -34,6 +35,7 @@ interface Puzzle {
 
 export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
   const [puzzle, setPuzzle] = useState<Puzzle>();
+  const [request, setRequest] = useState<WordSearchRequest | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const { t } = useTranslation();
@@ -60,10 +62,13 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
   useEffect(() => {
     const socket = getSocket();
 
-    const join = () => { socket.emit('join-room', roomId); };
+    // The server tells the request again to whoever joins while there is one: what was kept from before may be over.
+    const join = () => { setRequest(null); socket.emit('join-room', roomId); };
     const onGameStarted = (payload: GameStartedPayload) => {
       // The room can be playing another game: its start is not a puzzle for this page.
       if (payload.game !== 'word-search') return;
+      // A new board ends the question about the old one.
+      setRequest(null);
       setPuzzle({
         size: payload.size,
         grid: payload.grid,
@@ -79,12 +84,17 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
     // The server tells every word to everybody, the one who found it included: it can arrive twice after a reconnection.
     const onFound = (word: WordSearchFound) =>
       setPuzzle((current) => (current && !current.found.some((entry) => entry.word === word.word) ? { ...current, found: [...current.found, word] } : current));
-    const onWon = () => setPuzzle((current) => (current ? { ...current, won: true } : current));
+    const onWon = () => {
+      setRequest(null);
+      setPuzzle((current) => (current ? { ...current, won: true } : current));
+    };
+    const onRequest = (data: WordSearchRequest | null) => setRequest(data);
 
     socket.on('connect', join);
     socket.on('game-started', onGameStarted);
     socket.on('word-search:found', onFound);
     socket.on('game-won', onWon);
+    socket.on('word-search:request', onRequest);
 
     // The room opened this game before this page was here: joining again is how the server tells it the puzzle.
     if (socket.connected) join();
@@ -95,6 +105,7 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
       socket.off('game-started', onGameStarted);
       socket.off('word-search:found', onFound);
       socket.off('game-won', onWon);
+      socket.off('word-search:request', onRequest);
     };
   }, [roomId]);
 
@@ -109,7 +120,7 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   return (
     <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
+      <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={puzzle.difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
 
@@ -121,6 +132,8 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
           onLanguageChange={handleLanguageChange}
         />
       )}
+
+      {request && <WordSearchRequestCard request={request} players={players} self={self} onAgree={(change) => getSocket().emit('word-search:agree', { change })} />}
 
       <div className={cn("relative w-full", BOARD_FIT)}>
         <WordSearchBoardUI
@@ -147,9 +160,8 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
           </div>
           {/* One blank per letter. The letters take their place when the word is worked out. */}
           <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            <span className="sr-only">{hidden ? t('wordSearch.revealed').replace('{word}', hidden.word) : t('wordSearch.hidden').replace('{n}', String(puzzle.hiddenLength))}</span>
-            <span aria-hidden="true">{t('wordSearch.hiddenTitle')}</span>
-            <span aria-hidden="true" className="flex gap-1 font-display text-base font-black text-[var(--title-text)]">
+            <span>{t('wordSearch.hiddenTitle')}</span>
+            <span className="flex gap-1 font-display text-base font-black text-[var(--title-text)]">
               {Array.from({ length: puzzle.hiddenLength }, (_, i) => (
                 <span key={i} data-testid="hidden-letter" className="inline-block w-4 border-b-2 border-[var(--title-text)] text-center leading-5">{hidden?.word[i] ?? ''}</span>
               ))}
@@ -168,8 +180,6 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
                   )}
                 >
                   {word}
-                  {/* The strike and the color are not the only sign. */}
-                  {isFound && <span className="sr-only"> ({t('wordSearch.wordFound')})</span>}
                 </li>
               );
             })}

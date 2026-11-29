@@ -15,7 +15,7 @@ describe('WakeStatus', () => {
   it.each<ConnectionStatus>(['connecting', 'connected'])('only says the table is being set while %s', (status) => {
     renderStatus(status);
 
-    expect(screen.getByRole('status')).toHaveTextContent('lobby.connecting');
+    expect(screen.getByText('lobby.connecting')).toBeInTheDocument();
     expect(screen.queryByText('loader.waking')).not.toBeInTheDocument();
     expect(screen.queryByText('something to do')).not.toBeInTheDocument();
   });

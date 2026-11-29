@@ -172,6 +172,16 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
     };
   }, [roomId, later, stop]);
 
+  const endRef = useRef<HTMLDivElement>(null);
+  const won = table?.won ?? false;
+  useEffect(() => {
+    if (!won) return;
+    // The end card comes under the board, and on a short phone only its top edge would show: the page brings it in.
+    // Without the slide for whoever asked their system for less motion.
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    endRef.current?.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest' });
+  }, [won]);
+
   if (!table) return <ServerLoader status={status} onRetry={retry} />;
 
   const handleFlip = (index: number) => {
@@ -187,8 +197,8 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
   const fill = (text: string) => text.replace('{found}', String(table.matched.size / 2)).replace('{total}', String(table.cards / 2));
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] sm:max-w-[900px] mx-auto relative">
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
+    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] sm:max-w-[900px] lg:max-w-[1080px] mx-auto relative">
+      <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={table.difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
 
@@ -218,7 +228,9 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
       </div>
 
       {table.won && (
-        <GameOverCard overlay={false} title={t('memory.cleared')} message={t('memory.compliment')} onBackToTable={() => getSocket().emit('vote-table', true)} onPlayAgain={() => getSocket().emit('restart-game', table.difficulty)} />
+        <div ref={endRef} className="w-full">
+          <GameOverCard overlay={false} title={t('memory.cleared')} message={t('memory.compliment')} onBackToTable={() => getSocket().emit('vote-table', true)} onPlayAgain={() => getSocket().emit('restart-game', table.difficulty)} />
+        </div>
       )}
 
       <div className="w-full flex flex-col gap-3 mt-2">

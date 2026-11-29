@@ -49,24 +49,27 @@ describe('FlowerFieldBoardUI', () => {
     expect(board.style.gridTemplateRows).toMatch(TRACKS(3));
   });
 
-  it('shows a flag in the color of the player who put it', () => {
+  it('draws a flag on a cell somebody flagged, in their colour, and no number or glyph with it', () => {
     render(<FlowerFieldBoardUI {...baseProps} flags={{ '0-0': 'friend' }} profiles={profiles} />);
 
     const cell = screen.getByRole('button', { name: 'R1 C1: flag' });
-    expect(cell).toHaveTextContent('⚑');
-    expect(cell.className).toContain('--player-teal-text');
+    const flag = cell.querySelector('svg');
+    expect(flag).toHaveAttribute('aria-hidden', 'true');
+    expect(flag).toHaveClass('text-[var(--player-teal)]');
+    expect(flag!.querySelector('path[fill="currentColor"]')).toBeInTheDocument();
+    expect(cell).toHaveTextContent('');
   });
 
-  it('shows the flag of a player the page does not know in the color of the theme, and takes no name from the prototype', () => {
+  it('draws the flag of a player the page does not know in the colour of the theme, and takes no name from the prototype', () => {
     render(<FlowerFieldBoardUI {...baseProps} flags={{ '0-0': 'constructor' }} profiles={{}} />);
 
-    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).className).toContain('--number-player');
+    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).querySelector('svg')).toHaveClass('text-[var(--number-player)]');
   });
 
   it('shows no flag on a cell that is open', () => {
     render(<FlowerFieldBoardUI {...baseProps} flags={{ '0-1': 'friend' }} profiles={profiles} />);
 
-    expect(screen.getByRole('button', { name: 'R1 C2: 2' })).not.toHaveTextContent('⚑');
+    expect(screen.getByRole('button', { name: 'R1 C2: 2' }).querySelector('svg')).not.toBeInTheDocument();
   });
 
   it('tells the row and the column of the cell that was clicked, from zero', () => {
@@ -129,8 +132,7 @@ describe('FlowerFieldBoardUI', () => {
     render(<FlowerFieldBoardUI {...baseProps} isOver mines={[[2, 0]]} flags={{ '2-0': 'friend', '1-0': 'friend' }} profiles={profiles} />);
 
     expect(screen.getByRole('button', { name: 'R3 C1: mine' }).querySelector('svg[data-bee]')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'R3 C1: mine' })).not.toHaveTextContent('⚑');
-    expect(screen.getByRole('button', { name: 'R3 C1: mine' }).className).not.toContain('--player-teal-text');
+    expect(screen.getByRole('button', { name: 'R3 C1: mine' }).querySelectorAll('svg')).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'R2 C1: mine' }).querySelector('svg[data-bee]')).toBeInTheDocument();
   });
 
@@ -166,8 +168,8 @@ describe('FlowerFieldBoardUI', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).className).toContain('font-black motion-safe:animate-pulse');
-    expect(screen.getByRole('button', { name: 'R2 C2: flag' }).className).not.toContain('font-black');
+    expect(screen.getByRole('button', { name: 'R1 C1: flag' }).querySelector('svg')?.getAttribute('class')).toContain('motion-safe:animate-pulse');
+    expect(screen.getByRole('button', { name: 'R2 C2: flag' }).querySelector('svg')?.getAttribute('class')).not.toContain('animate-pulse');
     expect(screen.getByRole('button', { name: 'R3 C1: closed' }).className).toContain('ring-8 motion-safe:animate-pulse');
     expect(screen.getByRole('button', { name: 'R3 C3: closed' }).className).toContain('ring-4');
     expect(screen.getByRole('button', { name: 'R3 C3: closed' }).className).not.toContain('ring-8');
@@ -227,7 +229,7 @@ describe('FlowerFieldBoardUI', () => {
         />,
       );
 
-      expect(container).not.toHaveTextContent(/\d|⚑/);
+      expect(container).not.toHaveTextContent(/\d/);
       expect(container.querySelectorAll('svg[data-bee]')).toHaveLength(0);
       expect(container.querySelectorAll('svg[data-flower]')).toHaveLength(9);
       for (const cell of screen.getAllByRole('button')) {

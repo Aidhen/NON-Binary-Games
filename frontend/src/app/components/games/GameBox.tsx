@@ -14,8 +14,6 @@ interface GameBoxProps {
   selected: boolean;
   /** The players who voted for this game. */
   voters: PlayerProfile[];
-  /** How many players are in the room, to say the votes out of how many. */
-  playerCount: number;
   /** False until the room has answered: nothing can be picked yet. */
   enabled: boolean;
   onSelect: () => void;
@@ -29,7 +27,7 @@ const LID = "absolute inset-0 overflow-hidden rounded-[var(--radius-paper)] shad
  * played is a button that lifts the lid; one that is only announced is a closed box with a ribbon, and
  * cannot be focused or pressed.
  */
-export function GameBox({ game, index, selected, voters, playerCount, enabled, onSelect }: Readonly<GameBoxProps>) {
+export function GameBox({ game, index, selected, voters, enabled, onSelect }: Readonly<GameBoxProps>) {
   const { t } = useTranslation();
   const title = t(game.titleKey);
   const players = game.minPlayers === game.maxPlayers
@@ -97,9 +95,6 @@ export function GameBox({ game, index, selected, voters, playerCount, enabled, o
       <span className="flex flex-col">
         <span className="font-display text-lg font-extrabold leading-tight text-[var(--title-text)]">{title}</span>
         <span className="text-xs font-medium text-[var(--subtitle-text)]">{players}</span>
-        <span className="sr-only">
-          {t('lobby.votes').replace('{count}', String(voters.length)).replace('{total}', String(playerCount))}
-        </span>
       </span>
     </button>
   );

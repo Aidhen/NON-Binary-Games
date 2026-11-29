@@ -21,6 +21,8 @@ I had this idea while looking for ways to pass the time with my long-distance pa
 
 Both sides run on free plans: the frontend on Vercel, the backend on Render. The Render service sleeps when idle and takes about a minute to wake up, so the frontend pings `/healthz` as soon as a page opens, and the site stays usable while the server starts: only the vote at the table waits for it. The backend shuts down gracefully and writes timestamped logs. Since rooms live in memory, a restart drops them: keeping them across restarts would need an external store (Redis), which the free plan does not offer.
 
+There is no log alert. One message in the Render logs means a bug, not bad luck: "Generated a puzzle that cannot be solved by deduction alone", thrown by the Sudoku or Takuzu generator when its final check fails. That check is a safety net and has never fired. If it shows up, the room asking for that board got no game: note the game and the level from the lines around it, open an issue, and reproduce it with the generator's tests at that level.
+
 <details>
 <summary>Workspaces and tooling</summary>
 
@@ -39,14 +41,14 @@ Tooling: **Vitest** for unit, component and integration tests (the server tests 
 
 ---
 
-## Current status: v0.11.1-alpha
+## Current status: v0.12.0-alpha
 
 Five games are playable online. What changed in each version is in the [releases](https://github.com/Aidhen/NON-Binary-Games/releases); news for the players is in the Diary on the site.
 
 ### Next
 
-**Rooms**
-- [ ] Ask the room before a new game or a language change discards a Word Search in progress ([#86](https://github.com/Aidhen/NON-Binary-Games/issues/86)).
+**Feedback**
+- [ ] Polls about new features in the feedback form ([#118](https://github.com/Aidhen/NON-Binary-Games/issues/118)).
 
 **Games**
 - [ ] Harder Sudoku levels that still never need a guess ([#62](https://github.com/Aidhen/NON-Binary-Games/issues/62)).
@@ -54,6 +56,9 @@ Five games are playable online. What changed in each version is in the [releases
 
 **Later**
 - [ ] Rooms that survive restarts (Redis), when the hosting allows it.
+
+**Not planned**
+- Screen-reader support: no live regions, no screen-reader-only text. Labels and keyboard focus stay.
 
 ---
 

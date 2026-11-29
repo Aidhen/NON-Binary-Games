@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { Server, Socket, DefaultEventsMap } from "socket.io";
-import { cellUpdateArgsSchema, sudokuMistakesArgsSchema, flowerFieldCellArgsSchema, flowerFieldModeArgsSchema, memoryFlipArgsSchema, playerIdSchema, wordSearchLanguageArgsSchema, wordSearchSelectArgsSchema, checkWinCondition, countInitialFilledCells, EMOTE_COOLDOWN_MS, generateSudoku, generateTakuzu, MAX_PLAYERS_PER_ROOM, TAKUZU_SYMBOLS, joinRoomArgsSchema, restartGameArgsSchema, selectCellArgsSchema, sendEmoteArgsSchema, setColorArgsSchema, toggleNoteArgsSchema, voteGameArgsSchema, voteTableArgsSchema } from "@nbg/shared";
-import type { ClientToServerEvents, DifficultyLevel, GameId, GameStartedPayload, ServerToClientEvents, SocketData, SudokuStartedPayload } from "@nbg/shared";
+import { cellUpdateArgsSchema, sudokuMistakesArgsSchema, flowerFieldCellArgsSchema, flowerFieldModeArgsSchema, memoryFlipArgsSchema, playerIdSchema, wordSearchAgreeArgsSchema, wordSearchLanguageArgsSchema, wordSearchSelectArgsSchema, checkWinCondition, countInitialFilledCells, EMOTE_COOLDOWN_MS, generateSudoku, generateTakuzu, MAX_PLAYERS_PER_ROOM, TAKUZU_SYMBOLS, joinRoomArgsSchema, restartGameArgsSchema, selectCellArgsSchema, sendEmoteArgsSchema, setColorArgsSchema, toggleNoteArgsSchema, voteGameArgsSchema, voteTableArgsSchema } from "@nbg/shared";
+import type { ClientToServerEvents, DifficultyLevel, WordSearchChange, GameId, GameStartedPayload, ServerToClientEvents, SocketData, SudokuStartedPayload } from "@nbg/shared";
 import { safeHandler } from "./safeHandler";
 import { logger } from "../logger";
 import { createKeyedRateLimiter, createRateLimiter } from "./rateLimiter";
@@ -9,7 +9,7 @@ import { RoomStore } from "../rooms/roomStore";
 import type { GridGame, RoomGame, RoomState, SudokuGame, TakuzuGame, ValueGridGame } from "../rooms/roomStore";
 import { createFlowerField, flowerFieldStarted, isRevealable, minesOf, revealCell, setExplosive, toggleFlag } from "../rooms/flowerField";
 import { closeHandOf, createMemory, flipCard, memoryStarted } from "../rooms/memory";
-import { createWordSearch, selectWord, wordSearchStarted } from "../rooms/wordSearch";
+import { askForChange, createWordSearch, isAgreed, needsAgreement, replacedTooSoon, sameChange, selectWord, snapshotRequest, wordSearchStarted } from "../rooms/wordSearch";
 import { assignProfile, colorIsFree, snapshotPlayers } from "../rooms/profiles";
 import { chosenGame, snapshotLobby, wantsTable } from "../rooms/lobby";
 
@@ -29,6 +29,8 @@ export const colorLimit = { cooldownMs: 300 };
 
 /** A vote tells everybody in the room: a player cannot make the boxes flicker for the others by tapping fast. */
 export const voteLimit = { cooldownMs: 200 };
+/** How often one player can put a different Word Search question in place of the pending one. */
+export const replaceLimit = { cooldownMs: 5000 };
 
 /** The difficulty of the Sudoku a room opens. The players pick another one from the game, with a restart. */
 export const FIRST_DIFFICULTY: DifficultyLevel = 'easy';
@@ -181,9 +183,17 @@ type PlayerLeft = (roomId: string, room: RoomState, tableVoteGone: boolean) => v
 const removePlayer = (io: GameServer, roomId: string, room: RoomState, playerId: string, onPlayerLeft: PlayerLeft) => {
   room.players.delete(playerId);
   room.votes.delete(playerId);
+  room.wordSearchReplacedAt.delete(playerId);
   const tableVoteGone = room.tableVotes.delete(playerId);
   const alias = room.aliases.get(playerId);
   const channel = io.to(channelOf(roomId));
+  // A request goes with the player who asked; the yes of anybody else goes only with them (the lobby is settled below).
+  if (room.wordSearchRequest?.by === playerId) {
+    room.wordSearchRequest = null;
+    channel.emit("word-search:request", null);
+  } else {
+    room.wordSearchRequest?.agree.delete(playerId);
+  }
   // A card nobody can turn back is a card the others cannot play: it goes down with the player who held it.
   const closed = room.game?.id === 'memory' ? closeHandOf(room.game, playerId) : null;
   if (closed !== null) channel.emit("memory:closed", { index: closed });
@@ -389,19 +399,85 @@ export const setupSocketHandlers = (io: GameServer) => {
   };
 
   /**
+   * A new board for the game the room is playing (restart, language), paid by `key` like a restart; dropped
+   * without an answer when a budget is used up, since an error screen here would replace the game of everybody
+   * who is playing. When the board cannot be made, nothing is charged and `onFailed` tells whoever has to know.
+   * Any new board ends a pending request of the Word Search: it was about the old one.
+   */
+  const replaceBoard = (roomId: string, room: RoomState, key: string, make: () => RoomGame, onFailed: () => void) => {
+    if (!allowRestart(key)) return;
+    // Only the game the room is playing is made again, so its id says whether this costs a board.
+    const charged = !!room.game && makesBoardOnStart(room.game.id);
+    if (charged && !chargeBoard(key)) {
+      allowRestart.refund(key);
+      return;
+    }
+
+    const game = makeGame(make);
+    if (!game) {
+      if (charged) refundBoard(key);
+      allowRestart.refund(key);
+      onFailed();
+      return;
+    }
+
+    room.game = game;
+    room.played = false;
+    dropWordSearchRequest(roomId, room);
+    io.to(channelOf(roomId)).emit("game-started", gameStarted(game));
+  };
+
+  /** The pending change of the Word Search is over (applied, or the board changed): the room is told only if there was one. */
+  const dropWordSearchRequest = (roomId: string, room: RoomState) => {
+    if (!room.wordSearchRequest) return;
+
+    room.wordSearchRequest = null;
+    io.to(channelOf(roomId)).emit("word-search:request", null);
+  };
+
+  /** The room has agreed: the change is made. If the board cannot be made everybody is told, and the request is dropped. */
+  const applyWordSearchRequest = (roomId: string, room: RoomState, key: string) => {
+    const pending = room.wordSearchRequest;
+    const playing = room.game;
+    if (!pending || playing?.id !== 'word-search') return;
+
+    const { change } = pending;
+    replaceBoard(
+      roomId,
+      room,
+      key,
+      () => (change.kind === 'restart' ? createWordSearch(change.difficulty, playing) : createWordSearch(playing.difficulty, { ...playing, language: change.language })),
+      () => {
+        dropWordSearchRequest(roomId, room);
+        io.to(channelOf(roomId)).emit("board-failed");
+      },
+    );
+  };
+
+  /** After the yes of a player or the count of the room changed: the change is made when it has a majority, otherwise everybody sees where it stands. */
+  const settleWordSearchRequest = (roomId: string, room: RoomState, key: string) => {
+    if (!room.wordSearchRequest) return;
+    if (isAgreed(room)) applyWordSearchRequest(roomId, room, key);
+    else io.to(channelOf(roomId)).emit("word-search:request", snapshotRequest(room));
+  };
+
+  /**
    * After a vote changed or a player left: the room opens its game, goes back to the table, or tells everybody
    * where the votes are. Going back drops the game: the boxes on the table are the only way to open another one.
    * During a game a player who leaves changes something only if they had asked to go back, or if their going
    * turns the votes that are left into a majority; otherwise there is nothing new to tell.
    */
-  const settleLobby = (roomId: string, room: RoomState, key: string, tableVoteGone = true) => {
+  const settleLobby = (roomId: string, room: RoomState, key: string, tableVoteGone = true, playerLeft = false) => {
     if (room.game) {
       if (wantsTable(room)) {
         room.game = null;
         room.votes.clear();
         room.tableVotes.clear();
-      } else if (!tableVoteGone) {
-        return;
+        dropWordSearchRequest(roomId, room);
+      } else {
+        // A player who left can turn the yes that are left into a majority. A vote for the table changes nothing there.
+        if (playerLeft) settleWordSearchRequest(roomId, room, key);
+        if (!tableVoteGone) return;
       }
     } else if (openChosenGame(roomId, room, key)) {
       return;
@@ -440,35 +516,23 @@ export const setupSocketHandlers = (io: GameServer) => {
     const allowEvent = createRateLimiter(eventLimit.max, eventLimit.windowMs);
     const budgetKey = () => socket.data.address ?? socket.id;
     // The lobby settled after something this socket did is paid from its budget.
-    const settle = (roomId: string, room: RoomState, tableVoteGone?: boolean) => settleLobby(roomId, room, budgetKey(), tableVoteGone);
+    const settle = (roomId: string, room: RoomState) => settleLobby(roomId, room, budgetKey());
+    const settleAfterLeave = (roomId: string, room: RoomState, tableVoteGone: boolean) => settleLobby(roomId, room, budgetKey(), tableVoteGone, true);
 
     /**
-     * A new board for the game the room is playing, asked by this socket (restart, language). Paid like a
-     * restart; dropped without an answer when a budget is used up, since an error screen here would replace the
-     * game of everybody who is playing. When the board cannot be made, nothing is charged and only the player
-     * who asked is told.
+     * The player asks for a change that would throw away a Word Search with words found: the room is asked, and
+     * the player counts as a yes. Same cooldown as the votes, so that nobody makes the question flicker for the others.
      */
-    const replaceBoard = (roomId: string, room: RoomState, make: () => RoomGame) => {
-      const key = budgetKey();
-      if (!allowRestart(key)) return;
-      // Only the game the room is playing is made again, so its id says whether this costs a board.
-      const charged = !!room.game && makesBoardOnStart(room.game.id);
-      if (charged && !chargeBoard(key)) {
-        allowRestart.refund(key);
-        return;
-      }
+    const askWordSearch = (roomId: string, room: RoomState, change: WordSearchChange) => {
+      const now = Date.now();
+      const lastVoteAt = socket.data.lastVoteAt;
+      if (lastVoteAt !== undefined && now - lastVoteAt < voteLimit.cooldownMs) return;
+      // By player, not by socket: a second tab does not buy another go. A refused replacement is ignored.
+      if (replacedTooSoon(room, socket.data.playerId, change, now, replaceLimit.cooldownMs)) return;
+      socket.data.lastVoteAt = now;
 
-      const game = makeGame(make);
-      if (!game) {
-        if (charged) refundBoard(key);
-        allowRestart.refund(key);
-        socket.emit("board-failed");
-        return;
-      }
-
-      room.game = game;
-      room.played = false;
-      io.to(channelOf(roomId)).emit("game-started", gameStarted(game));
+      askForChange(room, socket.data.playerId, change, now);
+      settleWordSearchRequest(roomId, room, budgetKey());
     };
 
     socket.on("join-room", safeHandler(joinRoomArgsSchema, (roomId) => {
@@ -483,13 +547,13 @@ export const setupSocketHandlers = (io: GameServer) => {
         socket.emit("join-error", "too-fast");
         return;
       }
-      if (existingRoom && !claimSeat(roomId, existingRoom, socket.data.playerId, settle)) {
+      if (existingRoom && !claimSeat(roomId, existingRoom, socket.data.playerId, settleAfterLeave)) {
         socket.emit("join-error", "room-full");
         return;
       }
 
       if (socket.data.roomId !== roomId) {
-        leaveCurrentRoom(io, socket, settle);
+        leaveCurrentRoom(io, socket, settleAfterLeave);
       }
 
       void socket.join(channelOf(roomId));
@@ -505,6 +569,8 @@ export const setupSocketHandlers = (io: GameServer) => {
           game: null,
           votes: new Map(),
           tableVotes: new Set(),
+          wordSearchRequest: null,
+          wordSearchReplacedAt: new Map(),
           players: new Map(),
           aliases: new Map(),
           profiles: new Map(),
@@ -530,6 +596,7 @@ export const setupSocketHandlers = (io: GameServer) => {
 
       socket.emit("lobby-updated", snapshotLobby(room));
       if (room.game) socket.emit("game-started", gameStarted(room.game));
+      if (room.game?.id === 'word-search' && room.wordSearchRequest) socket.emit("word-search:request", snapshotRequest(room));
     }, allowEvent));
 
     socket.on("vote-game", safeHandler(voteGameArgsSchema, (game) => {
@@ -650,7 +717,7 @@ export const setupSocketHandlers = (io: GameServer) => {
       // Not behind safeHandler (it carries no payload to parse), but it needs the same guarantee: an exception
       // escaping a listener stops the whole process, and with it every room.
       try {
-        leaveCurrentRoom(io, socket, settle, true);
+        leaveCurrentRoom(io, socket, settleAfterLeave, true);
       } catch (error) {
         logger.error("[socket] disconnect cleanup failed:", error);
       }
@@ -662,7 +729,13 @@ export const setupSocketHandlers = (io: GameServer) => {
       if (!current) return;
       const { roomId, room, game: playing } = current;
 
-      replaceBoard(roomId, room, () => createGame[playing.id](difficulty, playing));
+      // Words found are the thing most worth keeping: the table is asked before they are thrown away.
+      if (playing.id === 'word-search' && needsAgreement(playing)) {
+        askWordSearch(roomId, room, { kind: 'restart', difficulty });
+        return;
+      }
+
+      replaceBoard(roomId, room, budgetKey(), () => createGame[playing.id](difficulty, playing), () => socket.emit("board-failed"));
     }, allowEvent));
 
     socket.on("flower-field:reveal", safeHandler(flowerFieldCellArgsSchema, ({ r, c }) => {
@@ -736,7 +809,11 @@ export const setupSocketHandlers = (io: GameServer) => {
       room.played = true;
       const channel = io.to(channelOf(roomId));
       channel.emit("word-search:found", result.found);
-      if (result.won) channel.emit("game-won");
+      if (result.won) {
+        // Once it is won a new puzzle needs no vote, so the question is over.
+        dropWordSearchRequest(roomId, room);
+        channel.emit("game-won");
+      }
     }, allowEvent));
 
     socket.on("word-search:set-language", safeHandler(wordSearchLanguageArgsSchema, ({ language }) => {
@@ -745,8 +822,35 @@ export const setupSocketHandlers = (io: GameServer) => {
       const { roomId, room, game: playing } = current;
 
       if (playing.language === language) return;
+      if (needsAgreement(playing)) {
+        askWordSearch(roomId, room, { kind: 'language', language });
+        return;
+      }
+
       // A new puzzle costs what a restart costs, and is paid the same way.
-      replaceBoard(roomId, room, () => createWordSearch(playing.difficulty, { ...playing, language }));
+      replaceBoard(roomId, room, budgetKey(), () => createWordSearch(playing.difficulty, { ...playing, language }), () => socket.emit("board-failed"));
+    }, allowEvent));
+
+    socket.on("word-search:agree", safeHandler(wordSearchAgreeArgsSchema, ({ change }) => {
+      const current = getCurrentWordSearch(socket);
+      if (!current) return;
+      const { roomId, room } = current;
+
+      const pending = room.wordSearchRequest;
+      // A yes answers the change it names: one that was replaced in the meantime does not count for the new one.
+      if (!pending || !sameChange(pending.change, change)) return;
+
+      const now = Date.now();
+      const lastVoteAt = socket.data.lastVoteAt;
+      if (lastVoteAt !== undefined && now - lastVoteAt < voteLimit.cooldownMs) return;
+      socket.data.lastVoteAt = now;
+
+      // The same yes again tells the others nothing new. It still gets a chance to apply the change: that is the
+      // way out for a room that had its majority but found a budget used up.
+      if (pending.agree.has(socket.data.playerId) && !isAgreed(room)) return;
+
+      pending.agree.add(socket.data.playerId);
+      settleWordSearchRequest(roomId, room, budgetKey());
     }, allowEvent));
 
     socket.on("memory:flip", safeHandler(memoryFlipArgsSchema, ({ index }) => {

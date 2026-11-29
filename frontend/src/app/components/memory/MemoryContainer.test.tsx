@@ -265,6 +265,26 @@ describe('MemoryContainer', () => {
     for (const button of screen.getAllByRole('button', { name: /^The / })) expect(button).toBeDisabled();
   });
 
+  it('brings the end card into view when the game is won', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    await renderGame({ cards: 4, matched: [{ index: 0, face: 0 }, { index: 1, face: 0 }] });
+    expect(scroll).not.toHaveBeenCalled();
+
+    await dispatch('game-won');
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  it('brings the end card in without the slide when the system asks for less motion', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+    // Somebody who comes in after the last pair gets a table that is already won.
+    await renderGame({ cards: 4, matched: [{ index: 0, face: 0 }, { index: 1, face: 0 }, { index: 2, face: 1 }, { index: 3, face: 1 }] });
+    expect(scroll).toHaveBeenCalledWith({ behavior: 'auto', block: 'nearest' });
+    vi.unstubAllGlobals();
+  });
+
   it('asks for a new game at the level that is picked, with the pairs written on the buttons', async () => {
     await renderGame();
 

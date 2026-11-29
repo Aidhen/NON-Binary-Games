@@ -1,6 +1,6 @@
 import { generateWordSearch, isSolved, resolveSelection } from "@nbg/shared";
-import type { DifficultyLevel, WordSearchCell, WordSearchFound, WordSearchStartedPayload } from "@nbg/shared";
-import type { RoomGame, WordSearchGame } from "./roomStore";
+import type { DifficultyLevel, WordSearchCell, WordSearchChange, WordSearchRequest, WordSearchFound, WordSearchStartedPayload } from "@nbg/shared";
+import type { RoomGame, RoomState, WordSearchGame } from "./roomStore";
 import { FORBIDDEN } from "./wordSearchBlocklist";
 
 /** `previous` is the game the room was playing: the language is a choice of the table, so it stays. The first one is English. */
@@ -45,4 +45,41 @@ export const selectWord = (game: WordSearchGame, from: WordSearchCell, to: WordS
   const won = isSolved(game.puzzle, new Set(game.found.keys()));
   if (won) game.status = 'won';
   return { found: { word: placement.word, alias, from: start, to: end }, won };
+};
+
+/** Whether replacing the puzzle would throw away something: a word is found and the game is not over. Before that, and after the win, a new puzzle needs nobody's yes. */
+export const needsAgreement = (game: WordSearchGame): boolean => game.status === 'playing' && game.found.size > 0;
+
+const sameChange = (a: WordSearchChange, b: WordSearchChange): boolean =>
+  a.kind === 'restart' ? b.kind === 'restart' && a.difficulty === b.difficulty : b.kind === 'language' && a.language === b.language;
+
+/** Records that `playerId` asks for `change`. The same change again counts as a yes; another one replaces the pending one. */
+export const askForChange = (room: RoomState, playerId: string, change: WordSearchChange) => {
+  const pending = room.wordSearchRequest;
+  if (pending && sameChange(pending.change, change)) pending.agree.add(playerId);
+  else room.wordSearchRequest = { change, by: playerId, agree: new Set([playerId]) };
+};
+
+/** Whether more than half of the players in the room want the pending change, counted like the votes of the table (see `wantsTable`). */
+export const isAgreed = (room: RoomState): boolean => {
+  if (!room.wordSearchRequest) return false;
+  let count = 0;
+  for (const playerId of room.wordSearchRequest.agree) if (room.players.has(playerId)) count += 1;
+  return count * 2 > room.players.size;
+};
+
+/** What everybody in the room is told: by alias, never by player id. Null when nothing is pending. */
+export const snapshotRequest = (room: RoomState): WordSearchRequest | null => {
+  const pending = room.wordSearchRequest;
+  const by = pending && room.players.has(pending.by) ? room.aliases.get(pending.by) : undefined;
+  if (!pending || !by) return null;
+
+  return {
+    change: pending.change,
+    by,
+    agree: [...pending.agree].flatMap((playerId) => {
+      const alias = room.aliases.get(playerId);
+      return alias && room.players.has(playerId) ? [alias] : [];
+    }),
+  };
 };

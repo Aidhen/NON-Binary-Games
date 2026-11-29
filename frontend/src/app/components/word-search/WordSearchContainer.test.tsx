@@ -349,6 +349,43 @@ describe('WordSearchContainer', () => {
     expect(screen.queryByText('CAT', { selector: 'li' })).not.toBeInTheDocument();
   });
 
+  describe('a change the room is asked for', () => {
+    const request = { change: { kind: 'restart', difficulty: 'hard' }, by: 'friend', agree: ['friend'] };
+
+    it('shows who asked, and sends a yes when the player agrees', async () => {
+      await renderGame({ found: [cat] });
+      await act(async () => { mocks.dispatch('players-updated', { players }); mocks.dispatch('joined-as', 'me'); });
+
+      await act(async () => { mocks.dispatch('word-search:request', request); });
+
+      expect(screen.getByText(/asked by Teal Fox/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: en.wordSearch.requestAgree }));
+      expect(mocks.emitted.filter((entry) => entry.event === 'word-search:agree')).toEqual([{ event: 'word-search:agree', args: [] }]);
+    });
+
+    it('takes the question away when the server says there is none, a new puzzle starts, or the game is won', async () => {
+      await renderGame({ found: [cat] });
+      await act(async () => { mocks.dispatch('players-updated', { players }); mocks.dispatch('joined-as', 'me'); });
+
+      for (const end of [() => mocks.dispatch('word-search:request', null), () => mocks.dispatch('game-started', started()), () => mocks.dispatch('game-won')]) {
+        await act(async () => { mocks.dispatch('word-search:request', request); });
+        expect(screen.getByRole('button', { name: en.wordSearch.requestAgree })).toBeInTheDocument();
+        await act(async () => { end(); });
+        expect(screen.queryByRole('button', { name: en.wordSearch.requestAgree })).not.toBeInTheDocument();
+      }
+    });
+
+    it('forgets the question when it joins again: the server tells it again if it is still there', async () => {
+      await renderGame({ found: [cat] });
+      await act(async () => { mocks.dispatch('players-updated', { players }); mocks.dispatch('joined-as', 'me'); });
+      await act(async () => { mocks.dispatch('word-search:request', request); });
+
+      await act(async () => { mocks.dispatch('connect'); });
+
+      expect(screen.queryByRole('button', { name: en.wordSearch.requestAgree })).not.toBeInTheDocument();
+    });
+  });
+
   it('stops listening when it leaves, and does not take away the listeners of the others', () => {
     const { unmount } = render(<WordSearchContainer roomId="room-1" />);
     const other = vi.fn();
@@ -357,6 +394,6 @@ describe('WordSearchContainer', () => {
     unmount();
 
     expect(mocks.listeners['game-started']).toEqual([other]);
-    for (const event of ['word-search:found', 'game-won']) expect(mocks.listeners[event] ?? []).toHaveLength(0);
+    for (const event of ['word-search:found', 'word-search:request', 'game-won']) expect(mocks.listeners[event] ?? []).toHaveLength(0);
   });
 });

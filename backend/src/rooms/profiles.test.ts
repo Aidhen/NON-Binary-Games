@@ -7,6 +7,7 @@ const createRoom = (): RoomState => ({
   game: null,
   votes: new Map(),
   tableVotes: new Set(),
+  wordSearchRequest: null,
   players: new Map(),
   aliases: new Map(),
   profiles: new Map(),

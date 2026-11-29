@@ -47,6 +47,19 @@ export interface LobbyState {
   tableVotes: string[];
 }
 
+/** What a Word Search in progress would become if the room agrees: a new puzzle at a level, or a new puzzle in another language. */
+export type WordSearchChange = { kind: 'restart'; difficulty: DifficultyLevel } | { kind: 'language'; language: WordLanguage };
+
+/**
+ * A change that somebody asked for in a Word Search with words already found, and the room has not agreed to yet.
+ * Everybody is told by alias: `by` is who asked, `agree` is everybody who wants it (the one who asked included).
+ */
+export interface WordSearchRequest {
+  change: WordSearchChange;
+  by: string;
+  agree: string[];
+}
+
 /**
  * The Sudoku of a room, with everything a player needs to show it. The solution stays on the server, as in the
  * other games: the mistake mode that compares with it asks the server (see `sudoku:mistakes`).
@@ -164,6 +177,8 @@ export interface ServerToClientEvents {
   "flower-field:mode": (data: { explosive: boolean }) => void;
   /** A word of the Word Search that somebody found, to everybody in the room, the player who found it included. The last one is followed by `game-won`. */
   "word-search:found": (data: WordSearchFound) => void;
+  /** The pending change of the Word Search, or `null` when there is none (it was applied, or the board changed). Sent to everybody when it changes, and to whoever joins while there is one. */
+  "word-search:request": (data: WordSearchRequest | null) => void;
   /** A card turned face up, to everybody in the room, the player who flipped it included. */
   "memory:flipped": (data: MemoryCardShown) => void;
   /** The second card was the pair of the first: both stay face up for good. */
@@ -202,8 +217,10 @@ export interface ClientToServerEvents {
   "flower-field:set-mode": (payload: FlowerFieldModePayload) => void;
   /** The two ends of a selection. Nothing comes back when it is not a word: the page only shows what the server says. */
   "word-search:select": (payload: WordSearchSelectPayload) => void;
-  /** A new puzzle in another language, with the level the room has. Everybody is told with `game-started`. */
+  /** A new puzzle in another language, with the level the room has. Everybody is told with `game-started`; once a word is found the room is asked first (see `word-search:request`). */
   "word-search:set-language": (payload: WordSearchLanguagePayload) => void;
+  /** This player agrees with the change the room is being asked for. Ignored when there is none. */
+  "word-search:agree": () => void;
   /** Nothing comes back when the card cannot be flipped: the page only shows what the server says. */
   "memory:flip": (payload: MemoryFlipPayload) => void;
   "send-emote": (emote: Emote) => void;

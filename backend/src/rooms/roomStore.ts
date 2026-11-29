@@ -1,4 +1,4 @@
-import type { DifficultyLevel, GameId, NotesGrid, WordLanguage, WordSearchPuzzle, FlowerGrid, FlowerMines, FlowerStatus, PlayerAnimal, PlayerColor, SudokuBoard, SudokuGrid, TakuzuBoard, TakuzuGrid } from "@nbg/shared";
+import type { WordSearchChange, DifficultyLevel, GameId, NotesGrid, WordLanguage, WordSearchPuzzle, FlowerGrid, FlowerMines, FlowerStatus, PlayerAnimal, PlayerColor, SudokuBoard, SudokuGrid, TakuzuBoard, TakuzuGrid } from "@nbg/shared";
 
 /** How a player is shown to the others in one room: the animal of their name and their color. */
 export interface RoomProfile {
@@ -99,6 +99,15 @@ export type GridGame = ValueGridGame | FlowerFieldGame | WordSearchGame;
 /** The game a room has open. A new game adds its own state here, told apart by `id`. The Memory is not played on a grid: `select-cell` does not apply to it. */
 export type RoomGame = GridGame | MemoryGame;
 
+/** A change to a Word Search with words found that the room has been asked for (see `wordSearch.ts`). At most one per room. */
+export interface WordSearchPending {
+  change: WordSearchChange;
+  /** The player who asked (by player id). If they leave, the request goes with them. */
+  by: string;
+  /** The players (by player id) who want it, the one who asked included. */
+  agree: Set<string>;
+}
+
 export interface RoomState {
   /** Null while the players are still choosing (see `votes`). Once chosen it stays until the room votes to go back to the table (see `tableVotes`). */
   game: RoomGame | null;
@@ -106,6 +115,8 @@ export interface RoomState {
   votes: Map<string, GameId>;
   /** The players (by player id) who want to leave the game and go back to the table. Gone when they leave, or when a game opens or closes. */
   tableVotes: Set<string>;
+  /** The change somebody asked for in the Word Search. Gone when it is applied, when the board changes for any reason, or when the one who asked leaves. */
+  wordSearchRequest: WordSearchPending | null;
   /** Sockets of each player: the same player can have more than one open (two tabs). */
   players: Map<string, Set<string>>;
   /** The alias of each player (by player id) in this room: what the other players see instead of the id. */

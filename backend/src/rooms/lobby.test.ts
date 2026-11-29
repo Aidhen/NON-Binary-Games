@@ -8,6 +8,7 @@ const createRoom = (...playerIds: string[]): RoomState => ({
   game: null,
   votes: new Map(),
   tableVotes: new Set(),
+  wordSearchRequest: null,
   players: new Map(playerIds.map((id) => [id, new Set([`socket-of-${id}`])])),
   aliases: new Map(playerIds.map((id) => [id, `alias-of-${id}`])),
   profiles: new Map(),

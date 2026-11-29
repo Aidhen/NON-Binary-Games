@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { DifficultyPicker } from '../play/DifficultyPicker';
 import { optionClass } from '../play/optionClass';
+import { LANGUAGE_NAMES } from './languageNames';
 
 interface WordSearchSettingsPanelProps {
   currentDifficulty: DifficultyLevel;
@@ -12,9 +13,6 @@ interface WordSearchSettingsPanelProps {
   currentLanguage: WordLanguage;
   onLanguageChange: (language: WordLanguage) => void;
 }
-
-/** Each language is written in itself, so that anybody finds theirs whatever the language of the page. */
-const LANGUAGE_NAMES: Record<WordLanguage, string> = { en: 'English', it: 'Italiano' };
 
 export function WordSearchSettingsPanel({ currentDifficulty, onDifficultyChange, currentLanguage, onLanguageChange }: Readonly<WordSearchSettingsPanelProps>) {
   const { t } = useTranslation();

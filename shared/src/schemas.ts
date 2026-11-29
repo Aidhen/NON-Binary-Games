@@ -142,6 +142,8 @@ export const flowerFieldCellArgsSchema = z.tuple([flowerFieldCellPayloadSchema])
 export const flowerFieldModeArgsSchema = z.tuple([flowerFieldModePayloadSchema]);
 export const wordSearchSelectArgsSchema = z.tuple([wordSearchSelectPayloadSchema]);
 export const wordSearchLanguageArgsSchema = z.tuple([wordSearchLanguagePayloadSchema]);
+/** No payload: there is one pending change at a time, and it is the one the server holds for the room. */
+export const wordSearchAgreeArgsSchema = z.tuple([]);
 export const memoryFlipArgsSchema = z.tuple([memoryFlipPayloadSchema]);
 export const restartGameArgsSchema = z.tuple([difficultySchema]);
 export const sendEmoteArgsSchema = z.tuple([emoteSchema]);

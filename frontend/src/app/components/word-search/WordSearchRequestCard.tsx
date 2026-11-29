@@ -32,8 +32,12 @@ export function WordSearchRequestCard({ request, players, self, onAgree }: Reado
   const agrees = self !== null && agree.includes(self);
   if (!agrees && dismissed === key) return null;
 
-  const asker = players.find(({ alias }) => alias === by);
-  const name = by === self ? t('wordSearch.requestYou') : asker ? playerName(t, asker) : t('players.someone');
+  const nameOf = () => {
+    if (by === self) return t('wordSearch.requestYou');
+    const asker = players.find(({ alias }) => alias === by);
+    return asker ? playerName(t, asker) : t('players.someone');
+  };
+  const name = nameOf();
   const question = change.kind === 'restart'
     ? t('wordSearch.requestRestart').replace('{level}', t(`sudoku.${change.difficulty}`).toLowerCase())
     : t('wordSearch.requestLanguage').replace('{language}', LANGUAGE_NAMES[change.language]);

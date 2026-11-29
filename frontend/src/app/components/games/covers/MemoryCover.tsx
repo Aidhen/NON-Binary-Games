@@ -1,6 +1,6 @@
 // A 3x3 of cards on the lid, like the other boxes: seven face down and one matched pair face up in opposite corners.
 // Drawn plainly, as in the preview the owner chose (M1): at the size of a box the real card backs read as stripes.
-const CARDS = ['star', 'back', 'back', 'back', 'back', 'back', 'back', 'back', 'star'] as const;
+const CARDS = (['star', 'back', 'back', 'back', 'back', 'back', 'back', 'back', 'star'] as const).map((card, i) => ({ card, id: `r${Math.floor(i / 3)}c${i % 3}` }));
 const PLUM = '#3A2E3F';
 
 const Back = () => (
@@ -24,7 +24,7 @@ export function MemoryCover() {
   return (
     <span className="absolute inset-0 flex items-center justify-center rounded-[inherit] bg-[var(--lid-memory)] shadow-[inset_0_0_0_2.5px_#3A2E3F]">
       <span className="grid grid-cols-3 gap-1">
-        {CARDS.map((card, i) => (card === 'star' ? <Star key={i} /> : <Back key={i} />))}
+        {CARDS.map(({ card, id }) => (card === 'star' ? <Star key={id} /> : <Back key={id} />))}
       </span>
     </span>
   );

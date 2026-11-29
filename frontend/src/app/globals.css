@@ -633,18 +633,20 @@ body::after {
 @keyframes nbg-happy-soft { 0%, 50% { opacity: 0; } 56%, 100% { opacity: 1; } }
 @keyframes nbg-idle-soft { 0%, 50% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
-.nbg-tiles.is-snappy.is-go .tl { animation: nbg-bump-l 450ms cubic-bezier(.3, .7, .4, 1) both; }
-.nbg-tiles.is-snappy.is-go .tr { animation: nbg-bump-r 450ms cubic-bezier(.3, .7, .4, 1) both; }
-.nbg-tiles.is-snappy.is-go .faces-happy { animation: nbg-happy-snappy 450ms linear both; }
-.nbg-tiles.is-snappy.is-go .faces-idle { animation: nbg-idle-snappy 450ms linear both; }
-.nbg-tiles.is-soft.is-go .tl { animation: nbg-bump-l 800ms cubic-bezier(.3, .7, .4, 1) both; }
-.nbg-tiles.is-soft.is-go .tr { animation: nbg-bump-r 800ms cubic-bezier(.3, .7, .4, 1) both; }
-.nbg-tiles.is-soft.is-go .faces-happy { animation: nbg-happy-soft 800ms linear both; }
-.nbg-tiles.is-soft.is-go .faces-idle { animation: nbg-idle-soft 800ms linear both; }
+/* The bump only for whoever has not asked their system for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .nbg-tiles.is-snappy.is-go .tl { animation: nbg-bump-l 450ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-snappy.is-go .tr { animation: nbg-bump-r 450ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-snappy.is-go .faces-happy { animation: nbg-happy-snappy 450ms linear both; }
+  .nbg-tiles.is-snappy.is-go .faces-idle { animation: nbg-idle-snappy 450ms linear both; }
+  .nbg-tiles.is-soft.is-go .tl { animation: nbg-bump-l 800ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-soft.is-go .tr { animation: nbg-bump-r 800ms cubic-bezier(.3, .7, .4, 1) both; }
+  .nbg-tiles.is-soft.is-go .faces-happy { animation: nbg-happy-soft 800ms linear both; }
+  .nbg-tiles.is-soft.is-go .faces-idle { animation: nbg-idle-soft 800ms linear both; }
+}
 
 /* Reduced motion: no travel. The tiles touch and the faces are happy. */
 @media (prefers-reduced-motion: reduce) {
-  .nbg-tiles.is-go .tl, .nbg-tiles.is-go .tr, .nbg-tiles.is-go .faces-happy, .nbg-tiles.is-go .faces-idle { animation: none; }
   .nbg-tiles.is-go .tl { transform: translate(11.8px, 22px) rotate(3deg); }
   .nbg-tiles.is-go .tr { transform: translate(28.2px, 22px) rotate(-3deg); }
 }

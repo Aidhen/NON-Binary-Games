@@ -60,20 +60,17 @@ describe('the text and the lines of every theme', () => {
   describe.each(Object.keys(themes))('%s', (theme) => {
     const variables = themes[theme];
 
-    it('keeps the title readable (4.5:1) on the page, the paper and its wells, and the subtitle on the page and the paper', () => {
-      for (const [text, surfaces] of [['title-text', ['bg', 'paper', 'paper-well']], ['subtitle-text', ['bg', 'paper']]] as const) {
-        for (const surface of surfaces) {
+    it('keeps the title and the subtitle readable (4.5:1) on the page, the paper and its wells', () => {
+      for (const text of ['title-text', 'subtitle-text']) {
+        for (const surface of ['bg', 'paper', 'paper-well']) {
           expect(contrast(variables[text], variables[surface]), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
         }
       }
     });
 
-    it.runIf(theme === 'light')('keeps the plum and lilac of the light theme: the subtitle reaches 4.5:1 on the page, the paper and its wells', () => {
+    it.runIf(theme === 'light')('keeps the plum and lilac of the light theme', () => {
       expect(variables['title-text'].toLowerCase()).toBe('#3a2e3f');
       expect(variables['bg'].toLowerCase()).toBe('#f3f0f7');
-      for (const surface of ['bg', 'paper', 'paper-well']) {
-        expect(contrast(variables['subtitle-text'], variables[surface]), `subtitle on ${surface}`).toBeGreaterThanOrEqual(4.5);
-      }
     });
 
     it('keeps the lines between the boxes of a board visible (3:1) on the cells', () => {

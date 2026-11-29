@@ -198,7 +198,7 @@
 [data-theme="retro"] {
   --bg: #f4ecd8;
   --title-text: #4a3c31;
-  --subtitle-text: #776556;
+  --subtitle-text: #6b5b4d;
   
   --grid-border-outer: #4a3c31;
   --grid-border-inner: #d1bfae;
@@ -276,7 +276,7 @@
   --art-halo: rgb(255 247 232 / 0.75);
   --bg: #000000;
   --title-text: #ffffff;
-  --subtitle-text: #808080;
+  --subtitle-text: #8c8c8c;
   
   --grid-border-outer: #666666;
   --grid-border-inner: #222222;

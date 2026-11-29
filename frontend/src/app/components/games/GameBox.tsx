@@ -97,9 +97,6 @@ export function GameBox({ game, index, selected, voters, playerCount, enabled, o
       <span className="flex flex-col">
         <span className="font-display text-lg font-extrabold leading-tight text-[var(--title-text)]">{title}</span>
         <span className="text-xs font-medium text-[var(--subtitle-text)]">{players}</span>
-        <span className="sr-only">
-          {t('lobby.votes').replace('{count}', String(voters.length)).replace('{total}', String(playerCount))}
-        </span>
       </span>
     </button>
   );

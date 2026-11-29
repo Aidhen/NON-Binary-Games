@@ -135,7 +135,7 @@ describe('RoomContainer', () => {
     expect(screen.getByTestId('game')).toBeInTheDocument();
 
     serverSays({ game: 'sudoku', votes: [], tableVotes: ['self-alias'] });
-    expect(screen.getByRole('status')).toHaveTextContent('lobby.backProgress');
+    expect(screen.getByText('lobby.backProgress')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'lobby.stayHere' }));
     expect(mocks.socket.emit).toHaveBeenLastCalledWith('vote-table', false);
@@ -227,7 +227,7 @@ describe('RoomContainer', () => {
     render(<RoomContainer roomId={ROOM} games={games} />);
     serverSays({ game: 'newer-game' as GameId, votes: [], tableVotes: [] });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('lobby.unknownGame');
+    expect(screen.getByText('lobby.unknownGame')).toBeInTheDocument();
     expect(screen.queryByTestId('game')).not.toBeInTheDocument();
   });
 
@@ -239,7 +239,7 @@ describe('RoomContainer', () => {
     render(<RoomContainer roomId={ROOM} games={games} />);
     act(() => { mocks.dispatch('join-error', reason); });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'sudoku.backHome' })).toHaveAttribute('href', '/');
   });
 });

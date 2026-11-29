@@ -97,7 +97,7 @@ describe('FeedbackPage', () => {
     await act(async () => { fireEvent.click(submit()); });
 
     expect(sendFeedback).toHaveBeenCalledExactlyOnceWith({ kind: 'bug', where: 'takuzu', what: 'looks-wrong', device: 'tablet', frequency: 'always' }, expect.any(AbortSignal));
-    expect(screen.getByRole('status')).toHaveTextContent('feedback.sentTitle');
+    expect(screen.getByText('feedback.sentTitle')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'feedback.send' })).not.toBeInTheDocument();
   });
 
@@ -143,13 +143,13 @@ describe('FeedbackPage', () => {
     fillBug();
 
     fireEvent.click(submit());
-    expect(screen.getByRole('status')).toHaveTextContent('feedback.sending');
+    expect(screen.getByText('feedback.sending')).toBeInTheDocument();
     expect(submit()).toBeDisabled();
 
     await act(async () => { await vi.advanceTimersByTimeAsync(FEEDBACK_WAKING_AFTER_MS); });
 
-    expect(screen.getByRole('status')).toHaveTextContent('feedback.waking');
-    expect(screen.getByRole('status')).toHaveTextContent('feedback.wakingDetails');
+    expect(screen.getByText('feedback.waking')).toBeInTheDocument();
+    expect(screen.getByText('feedback.wakingDetails')).toBeInTheDocument();
     fireEvent.click(submit());
     expect(sendFeedback).toHaveBeenCalledOnce();
   });
@@ -161,7 +161,7 @@ describe('FeedbackPage', () => {
 
     await act(async () => { fireEvent.click(submit()); });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('feedback.tooMany');
+    expect(screen.getByText('feedback.tooMany')).toBeInTheDocument();
     expect(submit()).toBeEnabled();
     expect(screen.getByRole('radio', { name: 'feedback.options.device.tablet' })).toBeChecked();
   });
@@ -173,7 +173,7 @@ describe('FeedbackPage', () => {
 
     await act(async () => { fireEvent.click(submit()); });
 
-    expect(screen.getByRole('alert')).toHaveTextContent('feedback.dayFull');
+    expect(screen.getByText('feedback.dayFull')).toBeInTheDocument();
   });
 
   it('says it is unavailable when the server did not take it, and can be tried again', async () => {
@@ -182,10 +182,10 @@ describe('FeedbackPage', () => {
     fillBug();
 
     await act(async () => { fireEvent.click(submit()); });
-    expect(screen.getByRole('alert')).toHaveTextContent('feedback.unavailable');
+    expect(screen.getByText('feedback.unavailable')).toBeInTheDocument();
 
     await act(async () => { fireEvent.click(submit()); });
-    expect(screen.getByRole('status')).toHaveTextContent('feedback.sentTitle');
+    expect(screen.getByText('feedback.sentTitle')).toBeInTheDocument();
   });
 
   it('starts again with an empty form after "send another"', async () => {

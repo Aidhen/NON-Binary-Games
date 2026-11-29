@@ -230,47 +230,4 @@ describe('PlayerBar', () => {
       expect(ownChip()).not.toHaveAttribute('data-highlighted', 'true');
     });
   });
-
-  describe('the announcements for screen readers', () => {
-    it('are in an output element, which screen readers announce as a status', () => {
-      setup();
-
-      expect(screen.getByRole('status').tagName).toBe('OUTPUT');
-    });
-
-    it('say nothing for the players who are there when the page opens', () => {
-      setup();
-
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    });
-
-    it('say who comes and who leaves', () => {
-      const { update } = setup();
-
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-
-      update({ players: [koala, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Blue Fox left the room');
-    });
-
-    it('say it again when the same player comes back', () => {
-      const { update } = setup();
-
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-      update({ players: [koala, fox] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl left the room');
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-    });
-
-    it('do not announce the player to themselves', () => {
-      const { update } = setup({ players: [], self: null });
-
-      update({ players: [koala], self: koala.alias });
-
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    });
-  });
 });

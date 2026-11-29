@@ -98,11 +98,10 @@ export function Lobby({ roomId, games, players, self, votes, status, onRetry, on
         {!ready && <WakeStatus status={status} onRetry={onRetry} />}
 
         {ready && (
-          // An <output> holds phrasing content only: the lines are spans shown as blocks.
-          <output className="block min-h-5 text-center text-sm font-bold text-[var(--subtitle-text)]">
+          <div className="block min-h-5 text-center text-sm font-bold text-[var(--subtitle-text)]">
             {wishes.map((wish) => <span key={wish} className="block">{wish}</span>)}
             {isSplit && <span className="mt-1 block font-medium">{t('lobby.split')}</span>}
-          </output>
+          </div>
         )}
       </section>
 

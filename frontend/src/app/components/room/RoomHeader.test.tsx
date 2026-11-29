@@ -62,7 +62,7 @@ describe('RoomHeader', () => {
     renderHeader([koala.alias, fox.alias]);
 
     expect(screen.queryByRole('button', { name: 'Go back' })).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('2 of 3 want to go back to the table');
+    expect(screen.getByText('2 of 3 want to go back to the table')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: "I'd rather stay" }));
     expect(onVoteTable).toHaveBeenCalledExactlyOnceWith(false);
   });

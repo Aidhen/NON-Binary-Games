@@ -37,7 +37,7 @@ export function CopyLinkButton({ className }: Readonly<{ className?: string }>) 
         className
       )}
     >
-      <span aria-live="polite">{copied ? `${t('sudoku.copied')}! ✨` : `${t('sudoku.copyLink')} 🔗`}</span>
+      <span>{copied ? `${t('sudoku.copied')}! ✨` : `${t('sudoku.copyLink')} 🔗`}</span>
     </button>
   );
 }

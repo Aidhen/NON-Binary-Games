@@ -39,7 +39,12 @@ export function CopyLinkButton({ className }: Readonly<{ className?: string }>) 
       )}
     >
       <span className="flex items-center gap-1.5">
-        {copied ? `${t('sudoku.copied')}!` : t('sudoku.copyLink')}
+        {/* Both labels take the same cell, so the button keeps the width of the longer one: a shorter "Copied!"
+            would make the row around it fold differently for two seconds. Only the one that is meant shows. */}
+        <span className="grid justify-items-center">
+          <span aria-hidden={copied} className={cn('col-start-1 row-start-1', copied && 'invisible')}>{t('sudoku.copyLink')}</span>
+          <span aria-hidden={!copied} className={cn('col-start-1 row-start-1', !copied && 'invisible')}>{`${t('sudoku.copied')}!`}</span>
+        </span>
         {/* The tiles bump into each other while the button says it worked. */}
         <TilesArt halo motion="snappy" go={copied} className="size-6" />
       </span>

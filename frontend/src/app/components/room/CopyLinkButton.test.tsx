@@ -27,12 +27,24 @@ describe('CopyLinkButton', () => {
 
     expect(writeText).toHaveBeenCalledExactlyOnceWith(window.location.href);
     expect(screen.getByRole('button').querySelector('svg')).toHaveClass('is-go');
-    expect(screen.getByRole('button')).toHaveTextContent('sudoku.copied');
+    expect(screen.getByRole('button')).toHaveAccessibleName('sudoku.copied!');
 
     act(() => { vi.advanceTimersByTime(COPIED_MS); });
 
-    expect(screen.getByRole('button')).toHaveTextContent('sudoku.copyLink');
+    expect(screen.getByRole('button')).toHaveAccessibleName('sudoku.copyLink');
     expect(screen.getByRole('button').querySelector('svg')).not.toHaveClass('is-go');
+  });
+
+  it('keeps both labels in the button, so its width does not change while it says it worked', async () => {
+    render(<CopyLinkButton />);
+    const labels = () => screen.getByRole('button').querySelectorAll('span.col-start-1');
+
+    expect(labels()).toHaveLength(2);
+    expect(labels()[1]).toHaveClass('invisible');
+    await act(async () => { fireEvent.click(screen.getByRole('button')); });
+
+    expect(labels()[0]).toHaveClass('invisible');
+    expect(labels()[1]).not.toHaveClass('invisible');
   });
 
   it('does not claim the link was copied when the browser refused', async () => {
@@ -43,7 +55,7 @@ describe('CopyLinkButton', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button')); });
 
     expect(screen.getByRole('button').querySelector('svg')).not.toHaveClass('is-go');
-    expect(screen.getByRole('button')).toHaveTextContent('sudoku.copyLink');
+    expect(screen.getByRole('button')).toHaveAccessibleName('sudoku.copyLink');
   });
 
   it('leaves no timer behind when it goes away', async () => {

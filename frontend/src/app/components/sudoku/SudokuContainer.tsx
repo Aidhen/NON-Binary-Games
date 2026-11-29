@@ -10,6 +10,7 @@ import { EmoteOverlay } from '../emotes/EmoteOverlay';
 import { PlayerBar } from '../players/PlayerBar';
 import { GameOverCard } from '../play/GameOverCard';
 import { GameToolbar } from '../play/GameToolbar';
+import { PencilArt } from '@nbg/art';
 import { cn } from '@/lib/utils';
 import { BOARD_FIT } from '../games/boardStyles';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
@@ -343,7 +344,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
                 : "bg-[var(--numpad-background)] text-[var(--subtitle-text)] border-2 border-transparent hover:bg-[var(--numpad-hover)]"
             )}
           >
-            <span className="text-lg">✎</span>
+            <PencilArt className="size-6" />
             {t('sudoku.notesMode')} {isNotesMode ? 'ON' : 'OFF'}
           </button>
         </div>

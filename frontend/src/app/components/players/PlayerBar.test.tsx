@@ -107,6 +107,9 @@ describe('PlayerBar', () => {
       expect(screen.getAllByRole('radio')).toHaveLength(PLAYER_COLORS.length);
       expect(swatch(/^Red/)).toHaveAttribute('aria-checked', 'true');
       expect(swatch(/^Orange/)).toHaveAttribute('aria-checked', 'false');
+      // The tick is a drawing, on the color the player has and on no other.
+      expect(swatch(/^Red/).querySelector('svg')).toBeInTheDocument();
+      expect(swatch(/^Orange/).querySelector('svg')).not.toBeInTheDocument();
     });
 
     it('marks the colors that others have, says who has them, and does not pick them', () => {

@@ -12,6 +12,13 @@ describe('GameOverCard', () => {
     expect(screen.getByText('Well played')).toBeInTheDocument();
   });
 
+  it('bumps the two tiles once when it appears, with no glyph left', () => {
+    const { container } = render(<GameOverCard title="Cleared" message="Well played" onPlayAgain={() => {}} />);
+
+    expect(container.querySelector('svg.nbg-tiles')).toHaveClass('is-soft', 'is-go');
+    expect(container).not.toHaveTextContent('✨');
+  });
+
   it('asks for another game when the button is clicked', () => {
     const onPlayAgain = vi.fn();
     render(<GameOverCard title="Cleared" message="Well played" onPlayAgain={onPlayAgain} />);

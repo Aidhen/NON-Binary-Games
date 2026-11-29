@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { TilesArt } from '@nbg/art';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 
@@ -37,7 +38,11 @@ export function CopyLinkButton({ className }: Readonly<{ className?: string }>) 
         className
       )}
     >
-      <span aria-live="polite">{copied ? `${t('sudoku.copied')}! ✨` : `${t('sudoku.copyLink')} 🔗`}</span>
+      <span aria-live="polite" className="flex items-center gap-1.5">
+        {copied ? `${t('sudoku.copied')}!` : t('sudoku.copyLink')}
+        {/* The tiles bump into each other while the button says it worked. */}
+        <TilesArt halo motion="snappy" go={copied} className="size-6" />
+      </span>
     </button>
   );
 }

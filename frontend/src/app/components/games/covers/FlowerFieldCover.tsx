@@ -13,7 +13,7 @@ export function FlowerFieldCover() {
             key={i}
             className="flex size-6 items-center justify-center rounded-[5px] bg-[var(--paper)] text-sm font-extrabold leading-none text-[var(--title-text)]"
           >
-            {cell === FLAG ? <FlagArt className="size-[110%] shrink-0" /> : cell}
+            {cell === FLAG ? <FlagArt className="size-[75%] shrink-0" /> : cell}
           </span>
         ))}
       </span>

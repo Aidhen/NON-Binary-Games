@@ -225,7 +225,7 @@ export function FlowerFieldContainer({ roomId }: Readonly<{ roomId: string }>) {
                 : "bg-[var(--numpad-background)] text-[var(--subtitle-text)] border-2 border-transparent hover:bg-[var(--numpad-hover)]"
             )}
           >
-            <FlagArt className="size-6" />
+            <FlagArt className="size-5" />
             {t('flowerField.flagMode')} {isFlagMode ? 'ON' : 'OFF'}
           </button>
         </div>

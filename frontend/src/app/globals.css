@@ -611,55 +611,40 @@ body::after {
 .nbg-tiles.is-go .faces-idle { opacity: 0; }
 .nbg-tiles.is-go .faces-happy { opacity: 1; }
 
-@keyframes nbg-bump-l-snappy {
-  0% { transform: translate(14.1px, 21.5px) rotate(-5deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  24% { transform: translate(11.9px, 22.1px) rotate(-11deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  50% { transform: translate(14.6px, 21.5px) rotate(-2deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  72% { transform: translate(13.2px, 20.3px) rotate(-8deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  88% { transform: translate(14.5px, 21.7px) rotate(-4.4deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  100% { transform: translate(14.1px, 21.5px) rotate(-5deg); }
+/* One bump for both speeds, from the first preview: lean back, knock, bounce, settle. */
+@keyframes nbg-bump-l {
+  0% { transform: translate(9.6px, 22px) rotate(-6deg); }
+  22% { transform: translate(7.8px, 22.6px) rotate(-13deg); }
+  48% { transform: translate(11.8px, 21.4px) rotate(4deg); }
+  70% { transform: translate(8.8px, 20.4px) rotate(-9deg); }
+  86% { transform: translate(10.1px, 22.2px) rotate(-5deg); }
+  100% { transform: translate(9.6px, 22px) rotate(-6deg); }
 }
-@keyframes nbg-bump-r-snappy {
-  0% { transform: translate(25.9px, 21.5px) rotate(5deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  24% { transform: translate(28.1px, 22.1px) rotate(11deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  50% { transform: translate(25.4px, 21.5px) rotate(2deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  72% { transform: translate(26.8px, 20.3px) rotate(8deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  88% { transform: translate(25.5px, 21.7px) rotate(4.4deg); animation-timing-function: cubic-bezier(.3, .7, .35, 1); }
-  100% { transform: translate(25.9px, 21.5px) rotate(5deg); }
-}
-@keyframes nbg-bump-l-soft {
-  0% { transform: translate(14.1px, 21.5px) rotate(-5deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  28% { transform: translate(12.6px, 21.9px) rotate(-9deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  54% { transform: translate(15.1px, 21.5px) rotate(-3deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  76% { transform: translate(13.6px, 20.2px) rotate(-7deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  90% { transform: translate(14.3px, 21.6px) rotate(-4.5deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  100% { transform: translate(14.1px, 21.5px) rotate(-5deg); }
-}
-@keyframes nbg-bump-r-soft {
-  0% { transform: translate(25.9px, 21.5px) rotate(5deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  28% { transform: translate(27.4px, 21.9px) rotate(9deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  54% { transform: translate(24.9px, 21.5px) rotate(3deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  76% { transform: translate(26.4px, 20.2px) rotate(7deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  90% { transform: translate(25.7px, 21.6px) rotate(4.5deg); animation-timing-function: cubic-bezier(.25, .6, .3, 1); }
-  100% { transform: translate(25.9px, 21.5px) rotate(5deg); }
+@keyframes nbg-bump-r {
+  0% { transform: translate(30.4px, 22px) rotate(6deg); }
+  22% { transform: translate(32.2px, 22.6px) rotate(13deg); }
+  48% { transform: translate(28.2px, 21.4px) rotate(-4deg); }
+  70% { transform: translate(31.2px, 20.4px) rotate(9deg); }
+  86% { transform: translate(29.9px, 22.2px) rotate(5deg); }
+  100% { transform: translate(30.4px, 22px) rotate(6deg); }
 }
 @keyframes nbg-happy-snappy { 0%, 46% { opacity: 0; } 50%, 100% { opacity: 1; } }
 @keyframes nbg-idle-snappy { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes nbg-happy-soft { 0%, 50% { opacity: 0; } 56%, 100% { opacity: 1; } }
 @keyframes nbg-idle-soft { 0%, 50% { opacity: 1; } 56%, 100% { opacity: 0; } }
 
-.nbg-tiles.is-snappy.is-go .tl { animation: nbg-bump-l-snappy 450ms linear both; }
-.nbg-tiles.is-snappy.is-go .tr { animation: nbg-bump-r-snappy 450ms linear both; }
+.nbg-tiles.is-snappy.is-go .tl { animation: nbg-bump-l 450ms cubic-bezier(.3, .7, .4, 1) both; }
+.nbg-tiles.is-snappy.is-go .tr { animation: nbg-bump-r 450ms cubic-bezier(.3, .7, .4, 1) both; }
 .nbg-tiles.is-snappy.is-go .faces-happy { animation: nbg-happy-snappy 450ms linear both; }
 .nbg-tiles.is-snappy.is-go .faces-idle { animation: nbg-idle-snappy 450ms linear both; }
-.nbg-tiles.is-soft.is-go .tl { animation: nbg-bump-l-soft 800ms linear both; }
-.nbg-tiles.is-soft.is-go .tr { animation: nbg-bump-r-soft 800ms linear both; }
+.nbg-tiles.is-soft.is-go .tl { animation: nbg-bump-l 800ms cubic-bezier(.3, .7, .4, 1) both; }
+.nbg-tiles.is-soft.is-go .tr { animation: nbg-bump-r 800ms cubic-bezier(.3, .7, .4, 1) both; }
 .nbg-tiles.is-soft.is-go .faces-happy { animation: nbg-happy-soft 800ms linear both; }
 .nbg-tiles.is-soft.is-go .faces-idle { animation: nbg-idle-soft 800ms linear both; }
 
-/* Reduced motion: no travel. The tiles touch (the lilac overlap shows) and the faces are happy. */
+/* Reduced motion: no travel. The tiles touch and the faces are happy. */
 @media (prefers-reduced-motion: reduce) {
   .nbg-tiles.is-go .tl, .nbg-tiles.is-go .tr, .nbg-tiles.is-go .faces-happy, .nbg-tiles.is-go .faces-idle { animation: none; }
-  .nbg-tiles.is-go .tl { transform: translate(14.4px, 21.5px) rotate(-3deg); }
-  .nbg-tiles.is-go .tr { transform: translate(25.6px, 21.5px) rotate(3deg); }
+  .nbg-tiles.is-go .tl { transform: translate(11.8px, 22px) rotate(3deg); }
+  .nbg-tiles.is-go .tr { transform: translate(28.2px, 22px) rotate(-3deg); }
 }

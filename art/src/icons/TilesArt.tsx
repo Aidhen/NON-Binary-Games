@@ -11,13 +11,31 @@ interface TilesArtProps {
   className?: string;
 }
 
-const L = 'translate(14.1 21.5) rotate(-5)';
-const R = 'translate(25.9 21.5) rotate(5)';
-const TILE = { x: -9.5, y: -9.5, width: 19, height: 19, rx: 6.5 };
+// The pose of the first preview the owner chose: two tiles side by side, leaning apart, that knock together.
+const L = 'translate(9.6 22) rotate(-6)';
+const R = 'translate(30.4 22) rotate(6)';
+const TILE = { x: -9, y: -9, width: 18, height: 18, rx: 6.5 };
 const PLUM = '#3A2E3F';
-const FACE = { fill: 'none', stroke: PLUM, strokeLinecap: 'round', strokeLinejoin: 'round', strokeWidth: 1.7 } as const;
 const HALO_ALWAYS: CSSProperties = { fill: '#FFF7E8', stroke: '#FFF7E8' };
 const HALO_THEME: CSSProperties = { fill: 'var(--art-halo, transparent)', stroke: 'var(--art-halo, transparent)' };
+
+/** Dot eyes and a small smile, the same on both tiles. */
+const IdleFace = () => (
+  <>
+    <circle cx="-3.5" cy="-1" r="1.35" fill={PLUM} />
+    <circle cx="3.5" cy="-1" r="1.35" fill={PLUM} />
+    <path d="M-2.3 3 q2.3 2.3 4.6 0" fill="none" stroke={PLUM} strokeWidth="1.8" strokeLinecap="round" />
+  </>
+);
+
+/** Closed happy eyes, blush and a wide smile. */
+const HappyFace = () => (
+  <>
+    <ellipse cx="-5.8" cy="3.2" rx="1.6" ry="1.1" fill="#FF9FA8" />
+    <ellipse cx="5.8" cy="3.2" rx="1.6" ry="1.1" fill="#FF9FA8" />
+    <path d="M-5.4 -0.2 q1.9 -3 3.8 0 M1.6 -0.2 q1.9 -3 3.8 0 M-2.8 2.6 q2.8 3.2 5.6 0" fill="none" stroke={PLUM} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+  </>
+);
 
 /** Both tiles of one layer; the classes are what the animation moves (see globals.css). */
 const Tiles = ({ fillLeft, fillRight }: Readonly<{ fillLeft?: string; fillRight?: string }>) => (
@@ -40,7 +58,7 @@ export function TilesArt({ motion = 'snappy', go = false, halo = false, classNam
       <defs>
         <clipPath id={clipId}><rect className="tl" {...TILE} transform={L} /></clipPath>
       </defs>
-      <g strokeWidth="4.9" strokeLinejoin="round" style={halo ? HALO_ALWAYS : HALO_THEME}>
+      <g strokeWidth="5.2" strokeLinejoin="round" style={halo ? HALO_ALWAYS : HALO_THEME}>
         <g transform="translate(1.5 1.8)"><Tiles /></g>
         <g fill="none"><Tiles fillLeft="none" fillRight="none" /></g>
       </g>
@@ -49,29 +67,12 @@ export function TilesArt({ motion = 'snappy', go = false, halo = false, classNam
       <g clipPath={`url(#${clipId})`}><g className="tr" transform={R}><rect {...TILE} fill="#A58BF0" /></g></g>
       <g fill="none" stroke={PLUM} strokeWidth="2.3" strokeLinejoin="round"><Tiles /></g>
       <g className="faces-idle">
-        <g className="tl" transform={L}>
-          <path d="M-7.9 -1 q1.4 -2 2.8 0 M-2.5 -1 q1.4 -2 2.8 0" {...FACE} />
-          <path d="M-6 2.6 q2.2 2.2 4.4 0" {...FACE} />
-        </g>
-        <g className="tr" transform={R}>
-          <circle cx="1.1" cy="-1.2" r="1.3" fill={PLUM} />
-          <circle cx="6.5" cy="-1.2" r="1.3" fill={PLUM} />
-          <path d="M1.6 2.6 q2.2 2.2 4.4 0" {...FACE} />
-        </g>
+        <g className="tl" transform={L}><IdleFace /></g>
+        <g className="tr" transform={R}><IdleFace /></g>
       </g>
       <g className="faces-happy" opacity="0">
-        <g className="tl" transform={L}>
-          <ellipse cx="-7.4" cy="3" rx="1.1" ry="0.85" fill="#FF9FA8" />
-          <ellipse cx="-0.2" cy="3" rx="1.1" ry="0.85" fill="#FF9FA8" />
-          <path d="M-7.9 -0.4 q1.4 -2.6 2.8 0 M-2.5 -0.4 q1.4 -2.6 2.8 0" {...FACE} />
-          <path d="M-6.2 2 Q-3.8 6.2 -1.4 2 Z" fill={PLUM} stroke={PLUM} strokeWidth="1.2" strokeLinejoin="round" />
-        </g>
-        <g className="tr" transform={R}>
-          <ellipse cx="0.2" cy="3" rx="1.1" ry="0.85" fill="#FF9FA8" />
-          <ellipse cx="7.4" cy="3" rx="1.1" ry="0.85" fill="#FF9FA8" />
-          <path d="M-0.3 -0.4 q1.4 -2.6 2.8 0 M5.1 -0.4 q1.4 -2.6 2.8 0" {...FACE} />
-          <path d="M1.4 2 Q3.8 6.2 6.2 2 Z" fill={PLUM} stroke={PLUM} strokeWidth="1.2" strokeLinejoin="round" />
-        </g>
+        <g className="tl" transform={L}><HappyFace /></g>
+        <g className="tr" transform={R}><HappyFace /></g>
       </g>
     </svg>
   );

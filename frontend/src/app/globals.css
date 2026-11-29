@@ -89,14 +89,17 @@
   --accent-ink: #ffffff;
   --box-lid: #2563eb;
   --box-lid-ink: #ffffff;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #5b8def;
-  --lid-takuzu-a: #14b8a6;
-  --lid-takuzu-b: #f97316;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #e0603f;
   --lid-flower-field: #3f9e8f;
   --lid-word-search: #f2b544;
   --lid-memory: #a58bf0;
+  /* The tiles of the Takuzu cover, the same in every theme like the colors of the drawings: 0s mint with teal ink, 1s sand with brown ink. */
+  --takuzu-zero-bg: #cdefe8;
+  --takuzu-zero-ink: #1f6f63;
+  --takuzu-one-bg: #ffe0a8;
+  --takuzu-one-ink: #7a3a10;
   /* The felt the cards lie on, and the rim that outlines a card on it. */
   --memory-felt: #d4ccdd;
   --memory-rim: #3A2E3F;
@@ -168,11 +171,9 @@
   --accent-ink: #020617;
   --box-lid: #60a5fa;
   --box-lid-ink: #020617;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #4f7fdc;
-  --lid-takuzu-a: #0f9f90;
-  --lid-takuzu-b: #e8680f;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #d4552f;
   --lid-flower-field: #338a7c;
   --lid-word-search: #e0a236;
   --lid-memory: #8f74e0;
@@ -244,11 +245,9 @@
   --accent-ink: #ffffff;
   --box-lid: #92400e;
   --box-lid-ink: #fbf6e9;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #6485c2;
-  --lid-takuzu-a: #3e9f8e;
-  --lid-takuzu-b: #e0782f;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #d9703a;
   --lid-flower-field: #4e9a82;
   --lid-word-search: #e3b24a;
   --lid-memory: #9a84c9;
@@ -322,11 +321,9 @@
   --accent-ink: #000000;
   --box-lid: #ffffff;
   --box-lid-ink: #000000;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #4a78d6;
-  --lid-takuzu-a: #12a898;
-  --lid-takuzu-b: #f26b10;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #ee6420;
   --lid-flower-field: #2f8f80;
   --lid-word-search: #e8ac3a;
   --lid-memory: #8467d6;
@@ -403,11 +400,9 @@
   --accent-ink: #ffffff;
   --box-lid: #fcf434;
   --box-lid-ink: #1a1a1a;
-  /* One lid color per game, each with the outline of the drawings in @nbg/art; the Takuzu lid is split on a diagonal, like the two tiles of the logo. */
+  /* One lid color per game, each with the outline of the drawings in @nbg/art. */
   --lid-sudoku: #7b8deb;
-  --lid-takuzu-a: #14b8a6;
-  --lid-takuzu-b: #f97316;
-  --lid-takuzu: linear-gradient(135deg, var(--lid-takuzu-a) 50%, var(--lid-takuzu-b) 50%);
+  --lid-takuzu: #f97316;
   --lid-flower-field: #3f9e8f;
   --lid-word-search: #f7d84a;
   --lid-memory: #b39cf5;

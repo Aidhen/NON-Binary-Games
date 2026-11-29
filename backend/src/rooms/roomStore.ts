@@ -117,6 +117,8 @@ export interface RoomState {
   tableVotes: Set<string>;
   /** The change somebody asked for in the Word Search. Gone when it is applied, when the board changes for any reason, or when the one who asked leaves. */
   wordSearchRequest: WordSearchPending | null;
+  /** When each player (by player id) last replaced a pending request with another one: limits how often the question can be made to flicker. Gone when they leave. */
+  wordSearchReplacedAt: Map<string, number>;
   /** Sockets of each player: the same player can have more than one open (two tabs). */
   players: Map<string, Set<string>>;
   /** The alias of each player (by player id) in this room: what the other players see instead of the id. */

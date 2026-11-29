@@ -1,6 +1,6 @@
 'use client';
 import { useId, useState } from 'react';
-import type { PlayerProfile, WordSearchRequest } from '@nbg/shared';
+import type { PlayerProfile, WordSearchChange, WordSearchRequest } from '@nbg/shared';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { playerName } from '@/lib/playerNames';
 import { cn } from '@/lib/utils';
@@ -11,7 +11,7 @@ interface WordSearchRequestCardProps {
   players: PlayerProfile[];
   /** Who this player is in the list of players (their alias), once the server has said so. */
   self: string | null;
-  onAgree: () => void;
+  onAgree: (change: WordSearchChange) => void;
 }
 
 const BUTTON = "cursor-pointer rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-bold sm:px-3.5 sm:py-2 sm:text-sm shadow-[var(--shadow-paper-sm)] transition-transform duration-150 motion-reduce:transition-none active:translate-y-0.5";
@@ -45,7 +45,7 @@ export function WordSearchRequestCard({ request, players, self, onAgree }: Reado
       <p className="text-sm font-bold text-[var(--subtitle-text)]">{agrees ? `${t('wordSearch.requestWaiting')} ${progress}` : progress}</p>
       {!agrees && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onAgree} className={cn(BUTTON, "bg-[var(--accent)] text-[var(--accent-ink)]")}>{t('wordSearch.requestAgree')}</button>
+          <button type="button" onClick={() => onAgree(change)} className={cn(BUTTON, "bg-[var(--accent)] text-[var(--accent-ink)]")}>{t('wordSearch.requestAgree')}</button>
           <button type="button" onClick={() => setDismissed(key)} className={cn(BUTTON, "bg-[var(--paper-well)] text-[var(--title-text)]")}>{t('lobby.keepPlaying')}</button>
         </div>
       )}

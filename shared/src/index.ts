@@ -6,7 +6,7 @@ import type { WordLanguage, WordSearchGrid } from './games/word-search/types';
 import type { Emote } from './emotes';
 import type { GameId } from './games';
 import type { PlayerColor, PlayerProfile } from './players';
-import type { CellUpdatePayload, CellUpdateResult, SudokuMistakesResult, FlowerFieldCellPayload, FlowerFieldModePayload, ToggleNotePayload, SelectCellPayload, WordSearchLanguagePayload, WordSearchSelectPayload, MemoryFlipPayload } from './schemas';
+import type { CellUpdatePayload, CellUpdateResult, SudokuMistakesResult, FlowerFieldCellPayload, FlowerFieldModePayload, ToggleNotePayload, SelectCellPayload, WordSearchAgreePayload, WordSearchLanguagePayload, WordSearchSelectPayload, MemoryFlipPayload } from './schemas';
 
 export * from './games/sudoku/index';
 export * from './games/takuzu/index';
@@ -220,7 +220,7 @@ export interface ClientToServerEvents {
   /** A new puzzle in another language, with the level the room has. Everybody is told with `game-started`; once a word is found the room is asked first (see `word-search:request`). */
   "word-search:set-language": (payload: WordSearchLanguagePayload) => void;
   /** This player agrees with the change the room is being asked for. Ignored when there is none. */
-  "word-search:agree": () => void;
+  "word-search:agree": (payload: WordSearchAgreePayload) => void;
   /** Nothing comes back when the card cannot be flipped: the page only shows what the server says. */
   "memory:flip": (payload: MemoryFlipPayload) => void;
   "send-emote": (emote: Emote) => void;

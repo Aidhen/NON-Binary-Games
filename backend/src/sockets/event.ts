@@ -9,7 +9,7 @@ import { RoomStore } from "../rooms/roomStore";
 import type { GridGame, RoomGame, RoomState, SudokuGame, TakuzuGame, ValueGridGame } from "../rooms/roomStore";
 import { createFlowerField, flowerFieldStarted, isRevealable, minesOf, revealCell, setExplosive, toggleFlag } from "../rooms/flowerField";
 import { closeHandOf, createMemory, flipCard, memoryStarted } from "../rooms/memory";
-import { askForChange, createWordSearch, isAgreed, needsAgreement, selectWord, snapshotRequest, wordSearchStarted } from "../rooms/wordSearch";
+import { askForChange, createWordSearch, isAgreed, needsAgreement, replacedTooSoon, sameChange, selectWord, snapshotRequest, wordSearchStarted } from "../rooms/wordSearch";
 import { assignProfile, colorIsFree, snapshotPlayers } from "../rooms/profiles";
 import { chosenGame, snapshotLobby, wantsTable } from "../rooms/lobby";
 
@@ -29,6 +29,8 @@ export const colorLimit = { cooldownMs: 300 };
 
 /** A vote tells everybody in the room: a player cannot make the boxes flicker for the others by tapping fast. */
 export const voteLimit = { cooldownMs: 200 };
+/** How often one player can put a different Word Search question in place of the pending one. */
+export const replaceLimit = { cooldownMs: 5000 };
 
 /** The difficulty of the Sudoku a room opens. The players pick another one from the game, with a restart. */
 export const FIRST_DIFFICULTY: DifficultyLevel = 'easy';
@@ -181,6 +183,7 @@ type PlayerLeft = (roomId: string, room: RoomState, tableVoteGone: boolean) => v
 const removePlayer = (io: GameServer, roomId: string, room: RoomState, playerId: string, onPlayerLeft: PlayerLeft) => {
   room.players.delete(playerId);
   room.votes.delete(playerId);
+  room.wordSearchReplacedAt.delete(playerId);
   const tableVoteGone = room.tableVotes.delete(playerId);
   const alias = room.aliases.get(playerId);
   const channel = io.to(channelOf(roomId));
@@ -523,9 +526,11 @@ export const setupSocketHandlers = (io: GameServer) => {
       const now = Date.now();
       const lastVoteAt = socket.data.lastVoteAt;
       if (lastVoteAt !== undefined && now - lastVoteAt < voteLimit.cooldownMs) return;
+      // By player, not by socket: a second tab does not buy another go. A refused replacement is ignored.
+      if (replacedTooSoon(room, socket.data.playerId, change, now, replaceLimit.cooldownMs)) return;
       socket.data.lastVoteAt = now;
 
-      askForChange(room, socket.data.playerId, change);
+      askForChange(room, socket.data.playerId, change, now);
       settleWordSearchRequest(roomId, room, budgetKey());
     };
 
@@ -564,6 +569,7 @@ export const setupSocketHandlers = (io: GameServer) => {
           votes: new Map(),
           tableVotes: new Set(),
           wordSearchRequest: null,
+          wordSearchReplacedAt: new Map(),
           players: new Map(),
           aliases: new Map(),
           profiles: new Map(),
@@ -824,13 +830,14 @@ export const setupSocketHandlers = (io: GameServer) => {
       replaceBoard(roomId, room, budgetKey(), () => createWordSearch(playing.difficulty, { ...playing, language }), () => socket.emit("board-failed"));
     }, allowEvent));
 
-    socket.on("word-search:agree", safeHandler(wordSearchAgreeArgsSchema, () => {
+    socket.on("word-search:agree", safeHandler(wordSearchAgreeArgsSchema, ({ change }) => {
       const current = getCurrentWordSearch(socket);
       if (!current) return;
       const { roomId, room } = current;
 
       const pending = room.wordSearchRequest;
-      if (!pending) return;
+      // A yes answers the change it names: one that was replaced in the meantime does not count for the new one.
+      if (!pending || !sameChange(pending.change, change)) return;
 
       const now = Date.now();
       const lastVoteAt = socket.data.lastVoteAt;

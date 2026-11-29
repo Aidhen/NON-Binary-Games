@@ -45,6 +45,7 @@ describe('WordSearchRequestCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Agree' }));
 
     expect(onAgree).toHaveBeenCalledOnce();
+    expect(onAgree).toHaveBeenCalledWith({ kind: 'restart', difficulty: 'hard' });
   });
 
   it('keeps playing without sending anything, and asks again when the request is another one', () => {

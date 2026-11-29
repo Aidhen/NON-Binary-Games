@@ -360,7 +360,7 @@ describe('WordSearchContainer', () => {
 
       expect(screen.getByText(/asked by Teal Fox/)).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: en.wordSearch.requestAgree }));
-      expect(mocks.emitted.filter((entry) => entry.event === 'word-search:agree')).toEqual([{ event: 'word-search:agree', args: [] }]);
+      expect(mocks.emitted.filter((entry) => entry.event === 'word-search:agree')).toEqual([{ event: 'word-search:agree', args: [{ change: { kind: 'restart', difficulty: 'hard' } }] }]);
     });
 
     it('takes the question away when the server says there is none, a new puzzle starts, or the game is won', async () => {

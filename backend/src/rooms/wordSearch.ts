@@ -50,14 +50,27 @@ export const selectWord = (game: WordSearchGame, from: WordSearchCell, to: WordS
 /** Whether replacing the puzzle would throw away something: a word is found and the game is not over. Before that, and after the win, a new puzzle needs nobody's yes. */
 export const needsAgreement = (game: WordSearchGame): boolean => game.status === 'playing' && game.found.size > 0;
 
-const sameChange = (a: WordSearchChange, b: WordSearchChange): boolean =>
+export const sameChange = (a: WordSearchChange, b: WordSearchChange): boolean =>
   a.kind === 'restart' ? b.kind === 'restart' && a.difficulty === b.difficulty : b.kind === 'language' && a.language === b.language;
 
+/** Whether `playerId` replaced the pending request with a different one less than `cooldownMs` ago. */
+export const replacedTooSoon = (room: RoomState, playerId: string, change: WordSearchChange, now: number, cooldownMs: number): boolean => {
+  const pending = room.wordSearchRequest;
+  if (!pending || sameChange(pending.change, change)) return false;
+
+  const last = room.wordSearchReplacedAt.get(playerId);
+  return last !== undefined && now - last < cooldownMs;
+};
+
 /** Records that `playerId` asks for `change`. The same change again counts as a yes; another one replaces the pending one. */
-export const askForChange = (room: RoomState, playerId: string, change: WordSearchChange) => {
+export const askForChange = (room: RoomState, playerId: string, change: WordSearchChange, now: number) => {
   const pending = room.wordSearchRequest;
   if (pending && sameChange(pending.change, change)) pending.agree.add(playerId);
-  else room.wordSearchRequest = { change, by: playerId, agree: new Set([playerId]) };
+  else {
+    // Only a replacement counts: the first question of a room is free. One entry per player, pruned when they leave.
+    if (pending) room.wordSearchReplacedAt.set(playerId, now);
+    room.wordSearchRequest = { change, by: playerId, agree: new Set([playerId]) };
+  }
 };
 
 /** Whether more than half of the players in the room want the pending change, counted like the votes of the table (see `wantsTable`). */

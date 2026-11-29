@@ -7,7 +7,7 @@ import Client from 'socket.io-client';
 import type { Socket as ClientSocket } from 'socket.io-client';
 import { generateWordSearch } from '@nbg/shared';
 import type { ClientToServerEvents, LobbyState, ServerToClientEvents, WordSearchPuzzle, WordSearchRequest, WordSearchStartedPayload } from '@nbg/shared';
-import { setupSocketHandlers, reconnectGrace, rooms, eventLimit, roomCreationLimit, restartLimit, boardGenerationLimit, clientBoardGenerationLimit, voteLimit } from './event';
+import { setupSocketHandlers, reconnectGrace, rooms, eventLimit, roomCreationLimit, restartLimit, boardGenerationLimit, clientBoardGenerationLimit, voteLimit, replaceLimit } from './event';
 import { logger } from '../logger';
 import type { WordSearchGame } from '../rooms/roomStore';
 import { FORBIDDEN } from '../rooms/wordSearchBlocklist';
@@ -74,6 +74,7 @@ describe('a room that plays the Word Search', () => {
     rooms.clear();
     rooms.emptyRoomTtlMs = 0;
     voteLimit.cooldownMs = 0;
+    replaceLimit.cooldownMs = 0;
     vi.mocked(generateWordSearch).mockReset();
     vi.mocked(generateWordSearch).mockImplementation(handMade);
   });
@@ -344,7 +345,7 @@ describe('a room that plays the Word Search', () => {
       second.emit('word-search:set-language', { language: 'it' });
       // A word is found: the room has to agree (see the requests below).
       await next(first, 'word-search:request');
-      first.emit('word-search:agree');
+      first.emit('word-search:agree', { change: { kind: 'language', language: 'it' } });
 
       const [told, alsoTold] = await Promise.all([toFirst, toSecond]);
       expect(told).toEqual(alsoTold);
@@ -496,7 +497,7 @@ describe('a room that plays the Word Search', () => {
       const started = next(second, 'game-started');
       const cleared = next(second, 'word-search:request');
 
-      first.emit('word-search:agree');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
 
       expect(asWordSearch(await started)).toMatchObject({ difficulty: 'hard', found: [] });
       await expect(cleared).resolves.toBeNull();
@@ -512,7 +513,7 @@ describe('a room that plays the Word Search', () => {
       await expect(asked).resolves.toEqual({ change: { kind: 'language', language: 'it' }, by: secondAlias, agree: [secondAlias] });
       expect(gameOf(roomId).language).toBe('en');
       const started = next(first, 'game-started');
-      first.emit('word-search:agree');
+      first.emit('word-search:agree', { change: { kind: 'language', language: 'it' } });
       expect(asWordSearch(await started)).toMatchObject({ language: 'it', difficulty: 'easy', found: [] });
     });
 
@@ -526,13 +527,13 @@ describe('a room that plays the Word Search', () => {
       await told;
 
       told = next(first, 'word-search:request');
-      second.emit('word-search:agree');
+      second.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
       expect((await told)?.agree).toHaveLength(2);
       await flush(first);
       expect(started).not.toHaveBeenCalled();
 
       const restarted = next(first, 'game-started');
-      first.emit('word-search:agree');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
       expect(asWordSearch(await restarted).difficulty).toBe('hard');
     });
 
@@ -562,6 +563,80 @@ describe('a room that plays the Word Search', () => {
       first.emit('restart-game', 'hard');
 
       expect(asWordSearch(await restarted).difficulty).toBe('hard');
+    });
+
+    it('does not count a yes for a request that was replaced: it names the change it answers', async () => {
+      const { roomId, first, second } = await twoWithAWord();
+      const third = await connect();
+      await join(third, roomId);
+      const { started, requests } = watch(first);
+      let told = next(first, 'word-search:request');
+      second.emit('restart-game', 'hard');
+      await told;
+      told = next(first, 'word-search:request');
+      first.emit('word-search:set-language', { language: 'it' });
+      await told;
+      requests.length = 0;
+
+      // Two of three would be a majority, if the yes of the third counted for the language.
+      third.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
+      await flush(third);
+
+      expect(started).not.toHaveBeenCalled();
+      expect(requests).toEqual([]);
+      expect(rooms.get(roomId)!.wordSearchRequest!.agree).toEqual(new Set([rooms.get(roomId)!.wordSearchRequest!.by]));
+      expect(gameOf(roomId).language).toBe('en');
+
+      const restarted = next(first, 'game-started');
+      third.emit('word-search:agree', { change: { kind: 'language', language: 'it' } });
+      expect(asWordSearch(await restarted)).toMatchObject({ language: 'it', found: [] });
+    });
+
+    it('ignores a different request from a player who replaced one a moment ago, whatever tab they use', async () => {
+      replaceLimit.cooldownMs = 60_000;
+      const { roomId, first, second } = await twoWithAWord();
+      const otherTab = Client(url, { auth: { playerId: [...rooms.get(roomId)!.players.keys()][1] } }) as TestClient;
+      clients.push(otherTab);
+      await new Promise<void>((resolve) => { otherTab.once('connect', resolve); });
+      await join(otherTab, roomId);
+      let told = next(first, 'word-search:request');
+      first.emit('restart-game', 'hard');
+      await told;
+      told = next(first, 'word-search:request');
+      second.emit('word-search:set-language', { language: 'it' });
+      await told;
+      const { requests } = watch(first);
+
+      second.emit('restart-game', 'expert');
+      otherTab.emit('restart-game', 'expert');
+      await flush(second);
+      await flush(otherTab);
+
+      expect(requests).toEqual([]);
+      expect(rooms.get(roomId)!.wordSearchRequest!.change).toEqual({ kind: 'language', language: 'it' });
+      expect(rooms.get(roomId)!.wordSearchReplacedAt.size).toBe(1);
+
+      // The same change is a yes, not a replacement, and somebody else can still replace it.
+      told = next(first, 'word-search:request');
+      first.emit('restart-game', 'expert');
+      expect((await told)?.change).toEqual({ kind: 'restart', difficulty: 'expert' });
+    });
+
+    it('forgets when a player replaced a request once they leave', async () => {
+      const { roomId, first, second } = await twoWithAWord();
+      let told = next(first, 'word-search:request');
+      first.emit('restart-game', 'hard');
+      await told;
+      told = next(first, 'word-search:request');
+      second.emit('word-search:set-language', { language: 'it' });
+      await told;
+      expect(rooms.get(roomId)!.wordSearchReplacedAt.size).toBe(1);
+
+      const left = next(first, 'players-updated');
+      second.disconnect();
+      await left;
+
+      expect(rooms.get(roomId)!.wordSearchReplacedAt.size).toBe(0);
     });
 
     it('applies at once when the player who asks is alone in the room', async () => {
@@ -655,13 +730,15 @@ describe('a room that plays the Word Search', () => {
       const { started, requests } = watch(first);
       const emit = first as unknown as { emit: (event: string, ...args: unknown[]) => void };
 
-      first.emit('word-search:agree');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
       emit.emit('word-search:agree', { yes: true });
+      emit.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'impossible' } });
+      emit.emit('word-search:agree');
       await flush(first);
 
       const player = await connect();
       await open(player, randomUUID(), 'takuzu');
-      player.emit('word-search:agree');
+      player.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
       await flush(player);
 
       expect(started).not.toHaveBeenCalled();

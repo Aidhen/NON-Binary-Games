@@ -133,7 +133,7 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
         />
       )}
 
-      {request && <WordSearchRequestCard request={request} players={players} self={self} onAgree={() => getSocket().emit('word-search:agree')} />}
+      {request && <WordSearchRequestCard request={request} players={players} self={self} onAgree={(change) => getSocket().emit('word-search:agree', { change })} />}
 
       <div className={cn("relative w-full", BOARD_FIT)}>
         <WordSearchBoardUI

@@ -21,6 +21,8 @@ I had this idea while looking for ways to pass the time with my long-distance pa
 
 Both sides run on free plans: the frontend on Vercel, the backend on Render. The Render service sleeps when idle and takes about a minute to wake up, so the frontend pings `/healthz` as soon as a page opens, and the site stays usable while the server starts: only the vote at the table waits for it. The backend shuts down gracefully and writes timestamped logs. Since rooms live in memory, a restart drops them: keeping them across restarts would need an external store (Redis), which the free plan does not offer.
 
+There is no log alert. One message in the Render logs means a bug, not bad luck: "Generated a puzzle that cannot be solved by deduction alone", thrown by the Sudoku or Takuzu generator when its final check fails. That check is a safety net and has never fired. If it shows up, the room asking for that board got no game: note the game and the level from the lines around it, open an issue, and reproduce it with the generator's tests at that level.
+
 <details>
 <summary>Workspaces and tooling</summary>
 

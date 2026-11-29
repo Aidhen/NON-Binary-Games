@@ -25,6 +25,15 @@ const LEVELS: Record<Difficulty, { size: number; givenRatio: number }> = {
 const NODES_PER_ATTEMPT = 1000;
 const MAX_ATTEMPTS = 250;
 
+/**
+ * Emptying the cells costs more than the grid: every cell tried runs the solver again. Measured on a laptop over a few
+ * thousand boards (#69): 12x12 has a median of 27 ms and a slowest of 88 ms, 10x10 10 ms and 43 ms, the smaller
+ * levels under 10 ms. It runs on the one thread that serves every room, and the free instance is much slower than a
+ * laptop, so the emptying also stops after this long. A puzzle cut short keeps more given cells: easier than its level,
+ * but still solved by deduction alone. On a laptop the limit is never reached.
+ */
+const MAX_HOLES_MS = 150;
+
 export function getTakuzuLevel(difficulty: Difficulty): { size: number; clues: number } {
   // Fail loudly: an unknown difficulty would otherwise yield NaN clues and a fully solved board.
   if (!Object.hasOwn(LEVELS, difficulty)) throw new Error(`Unknown difficulty: ${String(difficulty)}`);
@@ -35,10 +44,11 @@ export function getTakuzuLevel(difficulty: Difficulty): { size: number; clues: n
 
 export function generateTakuzu(difficulty: Difficulty): TakuzuBoard {
   const { size, clues } = getTakuzuLevel(difficulty);
+  const deadline = Date.now() + MAX_HOLES_MS;
   const solution = generateSolution(size);
   const initial = solution.map((row) => [...row]);
 
-  pokeHoles(initial, clues);
+  pokeHoles(initial, clues, deadline);
 
   // Never expected to fail: every cell was emptied only after deduction still finished the puzzle.
   // If it ever does, a player would get a puzzle that needs a guess, so fail loudly instead.
@@ -126,11 +136,11 @@ function shuffleArray<T>(array: T[]): void {
 }
 
 /**
- * Empties cells one by one, in random order, until `target` clues are left or no more can go.
+ * Empties cells one by one, in random order, until `target` clues are left, no more can go or the time is up.
  * A cell is emptied only if deduction can still finish the puzzle: that keeps every puzzle solvable without
  * guessing, and it also keeps the solution unique, since symbols that deduction forces can only belong to the one solution.
  */
-function pokeHoles(grid: TakuzuGrid, target: number): void {
+function pokeHoles(grid: TakuzuGrid, target: number, deadline: number): void {
   const size = grid.length;
   const coords: [number, number][] = [];
   for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) coords.push([r, c]);
@@ -139,6 +149,7 @@ function pokeHoles(grid: TakuzuGrid, target: number): void {
   let clues = size * size;
 
   for (let i = 0; i < coords.length && clues > target; i++) {
+    if (Date.now() > deadline) return;
     const [r, c] = coords[i];
     const symbol = grid[r][c];
     grid[r][c] = 0;

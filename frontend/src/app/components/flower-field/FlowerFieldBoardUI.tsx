@@ -1,7 +1,7 @@
 'use client';
 import { useMemo } from 'react';
 import { FLOWER_HIDDEN, FLOWER_MARKED } from '@nbg/shared';
-import { BeeArt, FLOWER_COLORS, FLOWER_KINDS, FlowerArt } from '@nbg/art';
+import { BeeArt, FLOWER_COLORS, FLOWER_KINDS, FlagArt, FlowerArt } from '@nbg/art';
 import type { PlayerProfile } from '@nbg/shared';
 import { cn } from '@/lib/utils';
 import { BOARD_TILE, BOARD_TRAY, gapOf } from '../games/boardStyles';
@@ -32,8 +32,6 @@ interface FlowerFieldBoardUIProps {
   /** Once the field is cleared a flower grows on every cell; `grow: false` shows them still, for phones that struggle. */
   bloom?: { grow: boolean } | null;
 }
-
-const FLAG = '⚑';
 
 const isAt = (cell: [number, number] | null, r: number, c: number): boolean => cell?.[0] === r && cell?.[1] === c;
 
@@ -71,10 +69,9 @@ const backgroundClass = (isExploded: boolean, isSelected: boolean, isShown: bool
   return cn('bg-[var(--field-grass)] hover:brightness-110', isDense ? 'shadow-[1px_2px_0_var(--paper-shadow)]' : 'shadow-[var(--shadow-paper-sm)]');
 };
 
-/** What is written in a cell: a flag, the number of bees around it, or nothing (a bee is drawn, not written). */
-const contentOf = (value: number, isMine: boolean, isFlagged: boolean): string | number => {
+/** What is written in a cell: the number of bees around it, or nothing (a bee is drawn, not written). */
+const contentOf = (value: number, isMine: boolean): string | number => {
   if (isMine) return '';
-  if (isFlagged) return FLAG;
   return value > 0 ? value : '';
 };
 
@@ -98,9 +95,6 @@ export function FlowerFieldBoardUI({ size, grid, flags, mines, exploded, selecte
 
   /** Who put the flag that shows on a cell, or null: a cell that shows what it holds has no flag on it. */
   const flaggerOf = (key: string, isShown: boolean): string | null => (!isShown && Object.hasOwn(flags, key) ? flags[key] : null);
-
-  const flagClass = (flagger: string | null) =>
-    flagger !== null && cn(styleOf(flagger).text, flagger === highlightedAlias && 'font-black motion-safe:animate-pulse');
 
   /** The ring around the cell another player is on. The cell this player is on keeps its own background under it. */
   const ringClass = (occupant: string | undefined, isSelected: boolean): string => {
@@ -150,12 +144,12 @@ export function FlowerFieldBoardUI({ size, grid, flags, mines, exploded, selecte
                 BOARD_TILE,
                 backgroundClass(isAt(exploded, r, c), isSelected, isShown, isTidy, size > 8),
                 isOpen && 'text-[var(--number-initial)] font-bold',
-                flagClass(flagger),
                 isSelected && 'outline-2 -outline-offset-2 outline-[var(--number-player)]/70',
                 !isTidy && ringClass(occupants.get(key), isSelected)
               )}
             >
-              {!isTidy && contentOf(value, isMine, flagger !== null)}
+              {!isTidy && flagger === null && contentOf(value, isMine)}
+              {!isTidy && flagger !== null && <FlagArt className={cn("absolute inset-[8%] size-[84%]", flagger === highlightedAlias && 'motion-safe:animate-pulse')} />}
               {isMine && !isTidy && <BeeArt className="absolute inset-[6%] size-[88%]" />}
               {bloom && (
                 <FlowerArt

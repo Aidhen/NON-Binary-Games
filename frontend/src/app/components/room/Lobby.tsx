@@ -60,12 +60,14 @@ export function Lobby({ roomId, games, players, self, votes, status, onRetry, on
   const isSplit = wishes.length > 1;
 
   return (
-    <div className="mx-auto grid w-full max-w-md grid-cols-1 gap-6 lg:max-w-6xl lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-10 lg:items-start">
-      {/* The table comes first, so that on a phone the boxes and the button are there without scrolling; the room card goes under it, and back to the left on a wide screen. */}
-      <section aria-labelledby="lobby-title" className="flex min-w-0 flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:gap-5 sm:max-w-[60rem]">
+      {/* The room strip comes first, so that on a phone the invite is in the first screen; the table follows. */}
+      <RoomCard roomId={roomId} players={players} self={self} onPickColor={onPickColor} />
+
+      <section aria-labelledby="lobby-title" className="flex min-w-0 flex-col gap-2 sm:gap-3">
         <div className="flex flex-col gap-1">
-          <h2 id="lobby-title" className="font-display text-3xl font-extrabold leading-tight text-[var(--title-text)]">{t('lobby.title')}</h2>
-          <p className="text-sm font-medium text-[var(--subtitle-text)]">{t('lobby.hint')}</p>
+          <h2 id="lobby-title" className="font-display text-2xl font-extrabold leading-tight text-[var(--title-text)] sm:text-3xl">{t('lobby.title')}</h2>
+          <p className="text-xs font-medium text-[var(--subtitle-text)] sm:text-sm">{t('lobby.hint')}</p>
         </div>
 
         <GameCarousel
@@ -105,10 +107,6 @@ export function Lobby({ roomId, games, players, self, votes, status, onRetry, on
           </output>
         )}
       </section>
-
-      <div className="lg:order-first">
-        <RoomCard roomId={roomId} players={players} self={self} onPickColor={onPickColor} />
-      </div>
     </div>
   );
 }

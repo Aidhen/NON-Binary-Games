@@ -1,5 +1,8 @@
 // A corner of a field with a few numbers and a flag: enough to say "Flower Field" at the size of a box.
-const CELLS = ['1', '', '', '1', '2', '1', '⚑', '', ''];
+import { FlagArt } from '@nbg/art';
+
+const FLAG = 'flag';
+const CELLS = ['1', '', '', '1', '2', '1', FLAG, '', ''];
 
 export function FlowerFieldCover() {
   return (
@@ -10,7 +13,7 @@ export function FlowerFieldCover() {
             key={i}
             className="flex size-6 items-center justify-center rounded-[5px] bg-[var(--paper)] text-sm font-extrabold leading-none text-[var(--title-text)]"
           >
-            {cell}
+            {cell === FLAG ? <FlagArt className="size-[110%] shrink-0" /> : cell}
           </span>
         ))}
       </span>

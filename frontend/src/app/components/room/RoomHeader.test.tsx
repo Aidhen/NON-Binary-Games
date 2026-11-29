@@ -32,6 +32,12 @@ describe('RoomHeader', () => {
     expect(onVoteTable).toHaveBeenCalledExactlyOnceWith(true);
   });
 
+  it('keeps the way back on one line on a phone', () => {
+    renderHeader([]);
+
+    expect(screen.getByRole('button', { name: 'Back to the table' })).toHaveClass('whitespace-nowrap');
+  });
+
   it('says who asks to go back, and lets the player go with them', () => {
     renderHeader([fox.alias]);
 

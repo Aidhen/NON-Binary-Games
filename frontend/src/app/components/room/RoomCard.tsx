@@ -16,30 +16,29 @@ interface RoomCardProps {
 }
 
 /**
- * The room, at the center of the table: its label (the emoji are only a way to recognize it, the link is
- * what lets people in), the button that copies the link and who is here.
+ * The strip on top of the table: the label of the room (the drawings are only a way to recognize it, the link is
+ * what lets people in), the button that copies the link, who is here, and, for whoever is alone, what to do next.
+ * It sits above the boxes so that on a phone the invite is in the first screen.
  */
 export function RoomCard({ roomId, players, self, onPickColor }: Readonly<RoomCardProps>) {
   const { t } = useTranslation();
   const { highlighted, highlight } = useHighlight();
+  const alone = players.length < 2;
 
   return (
     <section
-      aria-labelledby="room-title"
-      className="flex w-full flex-col gap-4 rounded-[var(--radius-paper)] bg-[var(--paper)] p-4 shadow-[var(--shadow-paper)] sm:p-5"
+      aria-label={t('lobby.yourRoom')}
+      className="flex w-full flex-col gap-3 rounded-[var(--radius-paper)] bg-[var(--paper)] p-3 shadow-[var(--shadow-paper)] sm:p-4"
     >
-      <div className="flex flex-col gap-1">
-        <h1 id="room-title" className="text-xs font-extrabold uppercase tracking-widest text-[var(--subtitle-text)]">
-          {t('lobby.yourRoom')}
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="m-0">
+          <RoomCode roomId={roomId} iconClassName="size-8 sm:size-9" />
         </h1>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <RoomCode roomId={roomId} iconClassName="size-9" />
-          <CopyLinkButton />
-        </div>
-        <p className="text-sm font-medium text-[var(--subtitle-text)]">{t('lobby.invite')}</p>
+        <CopyLinkButton />
       </div>
+      {alone && <p className="text-sm font-medium text-[var(--subtitle-text)]">{t('lobby.invite')}</p>}
 
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={onPickColor} onHighlight={highlight} />
+      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={onPickColor} onHighlight={highlight} align="start" />
     </section>
   );
 }

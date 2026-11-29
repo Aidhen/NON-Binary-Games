@@ -188,9 +188,7 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   return (
     <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] sm:max-w-[900px] mx-auto relative">
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
-
-      <GameToolbar difficulty={table.difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
+      <GameToolbar difficulty={table.difficulty} isSettingsOpen={isSettingsOpen} heads={<PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
 
       {isSettingsOpen && (
         <div className="w-full p-5 mb-2 flex flex-col gap-6 rounded-[var(--radius-paper)] bg-[var(--paper)] shadow-[var(--shadow-paper)]">

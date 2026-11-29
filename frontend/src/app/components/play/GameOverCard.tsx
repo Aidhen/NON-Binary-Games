@@ -1,5 +1,5 @@
 'use client';
-import { LogoMark } from '@nbg/art';
+import { TilesArt } from '@nbg/art';
 import { cn } from '@/lib/utils';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 
@@ -19,11 +19,8 @@ export function GameOverCard({ title, message, onPlayAgain, onBackToTable, overl
 
   const card = (
     <div className={cn("flex flex-col items-center p-8 text-center rounded-[var(--radius-paper)]", "bg-[var(--paper)] shadow-[var(--shadow-paper)]", !overlay && "w-full")}>
-      <div className="relative mb-2">
-        <LogoMark size={56} />
-        {/* Pops once and stays: it is a small joy, not an alert. */}
-        <span aria-hidden="true" className="absolute -right-3 -top-2 text-xl leading-none motion-safe:animate-pop">✨</span>
-      </div>
+      {/* The tiles of the logo bump once when the card appears and stay happy: it is a small joy, not an alert. */}
+      <TilesArt motion="soft" go className="mb-2 size-16" />
       <h2 className="font-display text-3xl font-extrabold text-[var(--title-text)] mb-2">{title}</h2>
       <p className="text-[var(--subtitle-text)] mb-6 font-medium">{message}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">

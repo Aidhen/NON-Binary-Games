@@ -26,11 +26,13 @@ describe('CopyLinkButton', () => {
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: /sudoku.copyLink/ })); });
 
     expect(writeText).toHaveBeenCalledExactlyOnceWith(window.location.href);
+    expect(screen.getByRole('button').querySelector('svg')).toHaveClass('is-go');
     expect(screen.getByRole('button')).toHaveTextContent('sudoku.copied');
 
     act(() => { vi.advanceTimersByTime(COPIED_MS); });
 
     expect(screen.getByRole('button')).toHaveTextContent('sudoku.copyLink');
+    expect(screen.getByRole('button').querySelector('svg')).not.toHaveClass('is-go');
   });
 
   it('does not claim the link was copied when the browser refused', async () => {
@@ -40,6 +42,7 @@ describe('CopyLinkButton', () => {
 
     await act(async () => { fireEvent.click(screen.getByRole('button')); });
 
+    expect(screen.getByRole('button').querySelector('svg')).not.toHaveClass('is-go');
     expect(screen.getByRole('button')).toHaveTextContent('sudoku.copyLink');
   });
 

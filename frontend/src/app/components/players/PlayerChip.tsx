@@ -18,6 +18,8 @@ interface PlayerChipProps {
   label: string;
   onClick: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
+  /** Only the head, as a circle: in a game the names would take the room of the board. */
+  compact?: boolean;
 }
 
 /**
@@ -25,9 +27,37 @@ interface PlayerChipProps {
  * chip opens the color picker; the chips of the others point them out on the board. The animal and the name
  * are what tells players apart without relying on color.
  */
-export function PlayerChip({ profile, name, isSelf, isHighlighted, expanded, label, onClick, buttonRef }: Readonly<PlayerChipProps>) {
+export function PlayerChip({ profile, name, isSelf, isHighlighted, expanded, label, onClick, buttonRef, compact = false }: Readonly<PlayerChipProps>) {
   const { t } = useTranslation();
   const style = styleOfColor(profile.color);
+
+  if (compact) {
+    return (
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        aria-expanded={isSelf ? expanded : undefined}
+        data-highlighted={isHighlighted || undefined}
+        className={cn(
+          'relative grid size-10 cursor-pointer place-items-center rounded-full border-2 transition-all duration-200',
+          style.border,
+          style.tint,
+          // Double ring for the player's own head: a second cue besides the "you" tag.
+          isSelf && ['ring-2 ring-offset-2 ring-offset-[var(--bg)]', style.ring],
+          isHighlighted && ['ring-4 motion-safe:animate-pulse', style.ring],
+        )}
+      >
+        <AnimalHead animal={profile.animal} color={profile.color} className="size-7" />
+        {isSelf && (
+          <span aria-hidden="true" className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase leading-none tracking-wider text-[var(--subtitle-text)]">
+            {t('players.you')}
+          </span>
+        )}
+      </button>
+    );
+  }
 
   return (
     <button

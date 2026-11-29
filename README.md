@@ -41,14 +41,14 @@ Tooling: **Vitest** for unit, component and integration tests (the server tests 
 
 ---
 
-## Current status: v0.11.1-alpha
+## Current status: v0.12.0-alpha
 
 Five games are playable online. What changed in each version is in the [releases](https://github.com/Aidhen/NON-Binary-Games/releases); news for the players is in the Diary on the site.
 
 ### Next
 
-**Rooms**
-- [ ] Ask the room before a new game or a language change discards a Word Search in progress ([#86](https://github.com/Aidhen/NON-Binary-Games/issues/86)).
+**Feedback**
+- [ ] Polls about new features in the feedback form ([#118](https://github.com/Aidhen/NON-Binary-Games/issues/118)).
 
 **Games**
 - [ ] Harder Sudoku levels that still never need a guess ([#62](https://github.com/Aidhen/NON-Binary-Games/issues/62)).

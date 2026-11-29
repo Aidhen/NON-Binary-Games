@@ -114,6 +114,25 @@ describe('Lobby', () => {
     expect(openButton()).toBeDisabled();
   });
 
+  it('puts the room strip before the boxes, and the invite line only when the player is alone', () => {
+    const view = renderLobby({ players: [koala] });
+
+    const strip = screen.getByRole('region', { name: 'Your room' });
+    expect(strip.compareDocumentPosition(screen.getByRole('list', { name: 'Games' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Send the link to whoever you want at the table.')).toBeInTheDocument();
+    expect(within(strip).getByRole('button', { name: /Copy link/ })).toBeInTheDocument();
+
+    view.rerender(<Lobby roomId={ROOM} games={oneGame} players={[koala, fox]} self={koala.alias} votes={[]} status="connected" onRetry={onRetry} onVote={onVote} onPickColor={vi.fn()} />);
+    expect(screen.queryByText('Send the link to whoever you want at the table.')).not.toBeInTheDocument();
+  });
+
+  it('keeps the boxes in one row from 1000px, wrapped from 640px and swiping below', () => {
+    renderLobby();
+
+    const row = screen.getByRole('list', { name: 'Games' });
+    expect(row).toHaveClass('overflow-x-auto', 'sm:flex-wrap', 'min-[1000px]:flex-nowrap');
+  });
+
   it('shows the table but lets nobody vote until the room has answered, and says it is waiting', () => {
     renderLobby({ votes: null, status: 'connecting' });
 

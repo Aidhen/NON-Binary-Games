@@ -5,6 +5,7 @@ import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { playerName } from '@/lib/playerNames';
 import { ColorPicker } from './ColorPicker';
 import { PlayerChip } from './PlayerChip';
+import { cn } from '@/lib/utils';
 
 interface PlayerBarProps {
   /** The players in the room, in the order they came. */
@@ -15,6 +16,8 @@ interface PlayerBarProps {
   highlightedAlias: string | null;
   onPickColor: (color: PlayerColor) => void;
   onHighlight: (alias: string) => void;
+  /** Where the chips start: centered over a board, at the left in a strip that reads from the left. */
+  align?: 'center' | 'start';
 }
 
 /**
@@ -22,7 +25,7 @@ interface PlayerBarProps {
  * picker; clicking another chip points that player out on the board. A hidden status line tells screen
  * reader users who comes and who leaves.
  */
-export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHighlight }: Readonly<PlayerBarProps>) {
+export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHighlight, align = 'center' }: Readonly<PlayerBarProps>) {
   const { t } = useTranslation();
   const pickerId = useId();
   const ownChip = useRef<HTMLButtonElement>(null);
@@ -64,9 +67,9 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-3">
+    <div className={cn("flex w-full flex-col gap-3", align === 'start' ? 'items-start' : 'items-center')}>
       {players.length > 0 && (
-        <ul aria-label={t('players.title')} className="flex w-full flex-wrap items-center justify-center gap-2">
+        <ul aria-label={t('players.title')} className={cn("flex w-full flex-wrap items-center gap-2", align === 'start' ? 'justify-start' : 'justify-center')}>
           {[...(own ? [own] : []), ...others].map((player) => {
             const isSelf = player.alias === self;
             const name = playerName(t, player);

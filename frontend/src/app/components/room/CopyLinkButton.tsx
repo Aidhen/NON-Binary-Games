@@ -38,7 +38,7 @@ export function CopyLinkButton({ className }: Readonly<{ className?: string }>) 
         className
       )}
     >
-      <span aria-live="polite" className="flex items-center gap-1.5">
+      <span className="flex items-center gap-1.5">
         {copied ? `${t('sudoku.copied')}!` : t('sudoku.copyLink')}
         {/* The tiles bump into each other while the button says it worked. */}
         <TilesArt halo motion="snappy" go={copied} className="size-6" />

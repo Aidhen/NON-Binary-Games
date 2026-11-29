@@ -32,9 +32,9 @@ export function RoomContainer({ roomId, games = GAMES }: Readonly<RoomContainerP
   const playing = Boolean(lobby?.game) && !joinError;
   const boardFailed = useBoardFailed();
   const boardFailedNotice = boardFailed && (
-    <output className="mb-4 w-full max-w-[500px] rounded-[var(--radius-paper)] bg-[var(--paper)] px-4 py-3 text-center text-sm font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
+    <p className="mb-4 w-full max-w-[500px] rounded-[var(--radius-paper)] bg-[var(--paper)] px-4 py-3 text-center text-sm font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
       {t('lobby.boardFailed')}
-    </output>
+    </p>
   );
 
   useFocusModeWhile(playing);
@@ -48,7 +48,7 @@ export function RoomContainer({ roomId, games = GAMES }: Readonly<RoomContainerP
 
   if (joinError) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-4 text-center">
+      <div className="flex flex-col items-center gap-4 text-center">
         <p className="text-lg font-bold text-[var(--title-text)]">
           {t(joinErrorMessages[joinError])}
         </p>
@@ -83,7 +83,7 @@ export function RoomContainer({ roomId, games = GAMES }: Readonly<RoomContainerP
 
   // A server that is newer than this page can open a game the page has never heard of.
   if (!game) {
-    return <p role="alert" className="text-center text-lg font-bold text-[var(--title-text)]">{t('lobby.unknownGame')}</p>;
+    return <p className="text-center text-lg font-bold text-[var(--title-text)]">{t('lobby.unknownGame')}</p>;
   }
 
   return (
@@ -98,12 +98,12 @@ export function RoomContainer({ roomId, games = GAMES }: Readonly<RoomContainerP
       {boardFailedNotice}
       {/* The game stays on screen while the page reconnects: the room keeps the player for a while (see reconnectGrace). */}
       {status !== 'connected' && (
-        <output className="mb-4 flex w-full max-w-[500px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-[var(--radius-paper)] bg-[var(--paper)] px-4 py-3 text-center text-sm font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
+        <div className="mb-4 flex w-full max-w-[500px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-[var(--radius-paper)] bg-[var(--paper)] px-4 py-3 text-center text-sm font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
           {status === 'failed' ? t('lobby.connectionLost') : t('lobby.reconnecting')}
           {status === 'failed' && (
             <button type="button" onClick={retry} className="cursor-pointer underline">{t('lobby.retry')}</button>
           )}
-        </output>
+        </div>
       )}
       <Suspense fallback={<ServerLoader status={status} onRetry={retry} />}>
         <game.Game roomId={roomId} />

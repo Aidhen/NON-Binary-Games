@@ -20,7 +20,7 @@ export function ServerLoader({ status, onRetry }: Readonly<ServerLoaderProps>) {
       "rounded-[var(--radius-paper)] bg-[var(--paper)] shadow-[var(--shadow-paper)]"
     )}>
       {isWaiting && (
-        <div role="status" className="flex max-w-sm flex-col items-center gap-2">
+        <div className="flex max-w-sm flex-col items-center gap-2">
           <p className="font-display text-xl font-extrabold text-[var(--title-text)]">
             {t(status === 'failed' ? 'loader.failed' : 'loader.waking')}
           </p>

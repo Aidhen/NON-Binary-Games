@@ -19,13 +19,12 @@ const renderBox = (game: GameEntry, props: Partial<Parameters<typeof GameBox>[0]
   render(<GameBox game={game} index={0} selected={false} voters={[]} playerCount={2} enabled onSelect={onSelect} {...props} />);
 
 describe('GameBox', () => {
-  it('is a button named after the game, with its players and its votes', () => {
+  it('is a button named after the game, with its players', () => {
     renderBox(playable, { voters: [fox] });
     const box = screen.getByRole('button');
 
     expect(box).toHaveTextContent('games.sudoku.title');
     expect(box).toHaveTextContent('lobby.players');
-    expect(box).toHaveTextContent('lobby.votes');
     expect(box).toHaveAttribute('aria-pressed', 'false');
   });
 

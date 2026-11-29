@@ -66,14 +66,9 @@ describe('the dictionaries of the players', () => {
 
 describe('the texts about a player', () => {
   it.each([['English', en], ['Italian', italian]])('name the player in every one of them in %s', (_language, dictionary) => {
-    for (const text of [dictionary.players.joined, dictionary.players.left, dictionary.players.colorTaken, dictionary.players.highlight]) {
+    for (const text of [dictionary.players.colorTaken, dictionary.players.highlight]) {
       expect(text).toContain('{name}');
     }
-  });
-
-  it('do not take a gender for the player in Italian: the name can be of an animal of either', () => {
-    expect(italian.players.joined).not.toMatch(/entrat|uscit/);
-    expect(italian.players.left).not.toMatch(/entrat|uscit/);
   });
 });
 

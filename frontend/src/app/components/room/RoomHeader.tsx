@@ -45,7 +45,7 @@ export function RoomHeader({ roomId, players, self, tableVotes, onVoteTable }: R
     <header className="mb-3 flex w-full max-w-[500px] flex-col gap-2 rounded-[var(--radius-paper)] bg-[var(--paper)] px-2.5 py-2 shadow-[var(--shadow-paper)] sm:mb-6 sm:px-4 sm:py-3">
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
         <h1 className="font-display text-lg font-extrabold leading-tight">
-          <span aria-hidden="true" className="sr-only sm:not-sr-only">{t('sudoku.room')}: </span>
+          <span aria-hidden="true" className="hidden sm:inline">{t('sudoku.room')}: </span>
           <RoomCode roomId={roomId} iconClassName="size-5 sm:size-7" className="align-middle" />
         </h1>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -73,9 +73,9 @@ export function RoomHeader({ roomId, players, self, tableVotes, onVoteTable }: R
         </fieldset>
       )}
 
-      <output className="text-sm font-bold text-[var(--subtitle-text)] empty:hidden">
+      <p className="text-sm font-bold text-[var(--subtitle-text)] empty:hidden">
         {tableVotes.length > 0 && !isAsked && t('lobby.backProgress').replace('{count}', String(tableVotes.length)).replace('{total}', String(players.length))}
-      </output>
+      </p>
     </header>
   );
 }

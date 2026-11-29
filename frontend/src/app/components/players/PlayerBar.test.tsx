@@ -234,48 +234,6 @@ describe('PlayerBar', () => {
     });
   });
 
-  describe('the announcements for screen readers', () => {
-    it('are in an output element, which screen readers announce as a status', () => {
-      setup();
-
-      expect(screen.getByRole('status').tagName).toBe('OUTPUT');
-    });
-
-    it('say nothing for the players who are there when the page opens', () => {
-      setup();
-
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    });
-
-    it('say who comes and who leaves', () => {
-      const { update } = setup();
-
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-
-      update({ players: [koala, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Blue Fox left the room');
-    });
-
-    it('say it again when the same player comes back', () => {
-      const { update } = setup();
-
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-      update({ players: [koala, fox] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl left the room');
-      update({ players: [koala, fox, owl] });
-      expect(screen.getByRole('status')).toHaveTextContent('Green Owl joined the room');
-    });
-
-    it('do not announce the player to themselves', () => {
-      const { update } = setup({ players: [], self: null });
-
-      update({ players: [koala], self: koala.alias });
-
-      expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    });
-  });
 
   describe('as heads, in a game', () => {
     const heads = (extra: Partial<React.ComponentProps<typeof PlayerBar>> = {}) => setup({ variant: 'heads', ...extra });
@@ -314,14 +272,6 @@ describe('PlayerBar', () => {
       fireEvent.click(fox());
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
-    });
-
-    it('does not announce who comes and leaves', () => {
-      const { update } = heads();
-
-      update({ players: [koala, fox, owl] });
-
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
   });
 });

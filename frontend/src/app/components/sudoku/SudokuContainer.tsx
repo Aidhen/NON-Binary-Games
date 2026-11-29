@@ -282,7 +282,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   if (joinError) {
     return (
-      <div role="alert" className="flex flex-col items-center gap-4 text-center">
+      <div className="flex flex-col items-center gap-4 text-center">
         <p className="text-lg font-bold text-[var(--title-text)]">
           {t(joinErrorMessages[joinError])}
         </p>

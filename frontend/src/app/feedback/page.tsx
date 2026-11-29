@@ -119,11 +119,10 @@ export default function FeedbackPage() {
 
           {status === 'sent' ? (
             <div className={cn(CARD, "flex flex-col items-start gap-3 p-5 sm:p-7")}>
-              {/* <output> holds phrasing only: the two lines are spans shown as blocks. */}
-              <output className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 <span className={cn(HEADING, "block text-2xl")}>{t('feedback.sentTitle')}</span>
                 <span className={cn(BODY, "block")}>{t('feedback.sentText')}</span>
-              </output>
+              </div>
               <button type="button" onClick={() => { setAnswers({ wishes: [] }); setStatus('idle'); }} className={BUTTON_SECONDARY}>{t('feedback.sendAnother')}</button>
             </div>
           ) : (
@@ -202,16 +201,16 @@ export default function FeedbackPage() {
                 </>
               )}
 
-              {status === 'sending' && <output className={cn(BODY, "block text-sm")}>{t('feedback.sending')}</output>}
+              {status === 'sending' && <p className={cn(BODY, "block text-sm")}>{t('feedback.sending')}</p>}
               {status === 'waking' && (
-                <output className={cn(BAND, "flex flex-col gap-1 p-4")}>
+                <div className={cn(BAND, "flex flex-col gap-1 p-4")}>
                   <span className="block font-display text-lg font-extrabold text-[var(--title-text)]">{t('feedback.waking')}</span>
                   <span className={cn(BODY, "block text-sm")}>{t('feedback.wakingDetails')}</span>
-                </output>
+                </div>
               )}
-              {status === 'too-many' && <p role="alert" className="text-sm font-bold text-[var(--title-text)]">{t('feedback.tooMany')}</p>}
-              {status === 'day-full' && <p role="alert" className="text-sm font-bold text-[var(--title-text)]">{t('feedback.dayFull')}</p>}
-              {status === 'unavailable' && <p role="alert" className="text-sm font-bold text-[var(--title-text)]">{t('feedback.unavailable')}</p>}
+              {status === 'too-many' && <p className="text-sm font-bold text-[var(--title-text)]">{t('feedback.tooMany')}</p>}
+              {status === 'day-full' && <p className="text-sm font-bold text-[var(--title-text)]">{t('feedback.dayFull')}</p>}
+              {status === 'unavailable' && <p className="text-sm font-bold text-[var(--title-text)]">{t('feedback.unavailable')}</p>}
 
               <div>
                 <button type="submit" disabled={!report || busy} className={cn(BUTTON_PRIMARY, "disabled:cursor-not-allowed disabled:opacity-60")}>{t('feedback.send')}</button>

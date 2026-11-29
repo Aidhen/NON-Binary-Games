@@ -310,7 +310,7 @@ describe('SudokuContainer', () => {
       mocks.dispatch('join-error', reason);
     });
 
-    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'sudoku.backHome' })).toHaveAttribute('href', '/');
   });
 
@@ -320,13 +320,13 @@ describe('SudokuContainer', () => {
     await act(async () => {
       mocks.dispatch('join-error', 'too-fast');
     });
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('sudoku.tooFast')).toBeInTheDocument();
 
     await act(async () => {
       mocks.dispatch('game-started', { game: 'sudoku', board: testBoard, currentGrid: currentGrid.map((row) => [...row]), notesGrid: {}, difficulty: 'easy' });
     });
 
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('sudoku.tooFast')).not.toBeInTheDocument();
     expect(screen.getByTestId('board-state')).toBeInTheDocument();
   });
 

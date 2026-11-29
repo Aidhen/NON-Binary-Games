@@ -18,22 +18,19 @@ interface PlayerBarProps {
   onHighlight: (alias: string) => void;
   /** Where the chips start: centered over a board, at the left in a strip that reads from the left. */
   align?: 'center' | 'start';
-  /** 'chips' (default) with names, for the table; 'heads' for a game: circles, names on tap, no announcements. */
+  /** 'chips' (default) with names, for the table; 'heads' for a game: circles, names on tap. */
   variant?: 'chips' | 'heads';
 }
 
 /**
  * Who is in the room, above the board. The player is first and clicking their chip opens the color
- * picker; clicking another chip points that player out on the board. A hidden status line tells screen
- * reader users who comes and who leaves.
+ * picker; clicking another chip points that player out on the board.
  */
 export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHighlight, align = 'center', variant = 'chips' }: Readonly<PlayerBarProps>) {
   const { t } = useTranslation();
   const pickerId = useId();
   const ownChip = useRef<HTMLButtonElement>(null);
-  const previous = useRef<PlayerProfile[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [announcement, setAnnouncement] = useState('');
   const [named, setNamed] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const heads = variant === 'heads';
@@ -53,22 +50,6 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', escape); };
   }, [named]);
-
-  useEffect(() => {
-    if (heads) return;
-    const before = previous.current;
-    previous.current = players;
-    // The first list is the room as it was when the player came: nobody "joined" in front of them.
-    if (before.length === 0) return;
-
-    const was = new Set(before.map(({ alias }) => alias));
-    const is = new Set(players.map(({ alias }) => alias));
-    const text = [
-      ...players.filter(({ alias }) => !was.has(alias) && alias !== self).map((player) => t('players.joined').replace('{name}', playerName(t, player))),
-      ...before.filter(({ alias }) => !is.has(alias)).map((player) => t('players.left').replace('{name}', playerName(t, player))),
-    ].join('. ');
-    if (text) setAnnouncement(text);
-  }, [players, self, t, heads]);
 
   const closePicker = () => {
     setPickerOpen(false);
@@ -167,8 +148,6 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
           onClose={closePicker}
         />
       )}
-
-      <output className="sr-only">{announcement}</output>
     </div>
   );
 }

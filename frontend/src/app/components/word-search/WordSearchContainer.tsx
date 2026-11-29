@@ -158,9 +158,8 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
           </div>
           {/* One blank per letter. The letters take their place when the word is worked out. */}
           <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            <span className="sr-only">{hidden ? t('wordSearch.revealed').replace('{word}', hidden.word) : t('wordSearch.hidden').replace('{n}', String(puzzle.hiddenLength))}</span>
-            <span aria-hidden="true">{t('wordSearch.hiddenTitle')}</span>
-            <span aria-hidden="true" className="flex gap-1 font-display text-base font-black text-[var(--title-text)]">
+            <span>{t('wordSearch.hiddenTitle')}</span>
+            <span className="flex gap-1 font-display text-base font-black text-[var(--title-text)]">
               {Array.from({ length: puzzle.hiddenLength }, (_, i) => (
                 <span key={i} data-testid="hidden-letter" className="inline-block w-4 border-b-2 border-[var(--title-text)] text-center leading-5">{hidden?.word[i] ?? ''}</span>
               ))}
@@ -179,8 +178,6 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
                   )}
                 >
                   {word}
-                  {/* The strike and the color are not the only sign. */}
-                  {isFound && <span className="sr-only"> ({t('wordSearch.wordFound')})</span>}
                 </li>
               );
             })}

@@ -36,7 +36,7 @@ describe('PlayRoomPage', () => {
 
     render(<PlayRoomPage />);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('sudoku.invalidRoom');
+    expect(screen.getByText('sudoku.invalidRoom')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'sudoku.backHome' })).toHaveAttribute('href', '/');
     expect(screen.queryByTestId('room-container')).toBeNull();
   });

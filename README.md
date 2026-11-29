@@ -55,6 +55,9 @@ Five games are playable online. What changed in each version is in the [releases
 **Later**
 - [ ] Rooms that survive restarts (Redis), when the hosting allows it.
 
+**Not planned**
+- Screen-reader support: no live regions, no screen-reader-only text. Labels and keyboard focus stay.
+
 ---
 
 ## Getting Started (Local Development)

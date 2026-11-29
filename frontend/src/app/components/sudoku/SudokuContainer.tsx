@@ -298,9 +298,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
 
   return (
     <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
-      <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
-
-      <GameToolbar difficulty={difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
+      <GameToolbar difficulty={difficulty} isSettingsOpen={isSettingsOpen} heads={<PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
 
       {isSettingsOpen && (
         <SettingsPanel

@@ -273,4 +273,52 @@ describe('PlayerBar', () => {
       expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
   });
+
+  describe('as heads, in a game', () => {
+    const heads = (extra: Partial<React.ComponentProps<typeof PlayerBar>> = {}) => setup({ variant: 'heads', ...extra });
+
+    it('shows only the animal, with the name in the label, and a "you" tag on the own head', () => {
+      heads();
+
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Show where Blue Fox is playing' })).toBeInTheDocument();
+      expect(ownChip()).toHaveTextContent('you');
+    });
+
+    it('keeps the color picker on the own head', () => {
+      heads();
+
+      fireEvent.click(ownChip());
+
+      expect(screen.getByRole('radiogroup', { name: 'Choose your color' })).toBeInTheDocument();
+    });
+
+    it('points the player out and shows their name in a bubble, which closes on a second tap, a tap elsewhere and Escape', () => {
+      const { onHighlight } = heads();
+      const fox = () => screen.getByRole('button', { name: 'Show where Blue Fox is playing' });
+
+      fireEvent.click(fox());
+      expect(onHighlight).toHaveBeenCalledExactlyOnceWith('bbbbbbbbbbbb');
+      expect(screen.getByText('Blue Fox')).toBeInTheDocument();
+
+      fireEvent.click(fox());
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
+
+      fireEvent.click(fox());
+      fireEvent.pointerDown(document.body);
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
+
+      fireEvent.click(fox());
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.queryByText('Blue Fox')).not.toBeInTheDocument();
+    });
+
+    it('does not announce who comes and leaves', () => {
+      const { update } = heads();
+
+      update({ players: [koala, fox, owl] });
+
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+  });
 });

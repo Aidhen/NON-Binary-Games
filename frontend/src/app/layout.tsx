@@ -27,9 +27,15 @@ const baloo = Baloo_2({
   weight: ["500", "600", "700", "800"],
 });
 
+// Vercel gives the build the address of the production site; elsewhere Next.js falls back to localhost, so
+// no domain is written in the code. Share images need an absolute address.
+const siteHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  ...(siteHost ? { metadataBase: new URL(`https://${siteHost}`) } : {}),
   title: "(non)BinaryGames",
   description: "Calm games to play together in real time. Open a room, share the link and pick a box.",
+  twitter: { card: "summary_large_image" },
 };
 
 // Fixed to the width of the phone, so a page never opens wider than the screen.

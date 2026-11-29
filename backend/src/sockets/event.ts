@@ -467,7 +467,7 @@ export const setupSocketHandlers = (io: GameServer) => {
    * During a game a player who leaves changes something only if they had asked to go back, or if their going
    * turns the votes that are left into a majority; otherwise there is nothing new to tell.
    */
-  const settleLobby = (roomId: string, room: RoomState, key: string, tableVoteGone = true) => {
+  const settleLobby = (roomId: string, room: RoomState, key: string, tableVoteGone = true, playerLeft = false) => {
     if (room.game) {
       if (wantsTable(room)) {
         room.game = null;
@@ -475,8 +475,8 @@ export const setupSocketHandlers = (io: GameServer) => {
         room.tableVotes.clear();
         dropWordSearchRequest(roomId, room);
       } else {
-        // A player who left can turn the yes that are left into a majority.
-        settleWordSearchRequest(roomId, room, key);
+        // A player who left can turn the yes that are left into a majority. A vote for the table changes nothing there.
+        if (playerLeft) settleWordSearchRequest(roomId, room, key);
         if (!tableVoteGone) return;
       }
     } else if (openChosenGame(roomId, room, key)) {
@@ -516,7 +516,8 @@ export const setupSocketHandlers = (io: GameServer) => {
     const allowEvent = createRateLimiter(eventLimit.max, eventLimit.windowMs);
     const budgetKey = () => socket.data.address ?? socket.id;
     // The lobby settled after something this socket did is paid from its budget.
-    const settle = (roomId: string, room: RoomState, tableVoteGone?: boolean) => settleLobby(roomId, room, budgetKey(), tableVoteGone);
+    const settle = (roomId: string, room: RoomState) => settleLobby(roomId, room, budgetKey());
+    const settleAfterLeave = (roomId: string, room: RoomState, tableVoteGone: boolean) => settleLobby(roomId, room, budgetKey(), tableVoteGone, true);
 
     /**
      * The player asks for a change that would throw away a Word Search with words found: the room is asked, and
@@ -546,13 +547,13 @@ export const setupSocketHandlers = (io: GameServer) => {
         socket.emit("join-error", "too-fast");
         return;
       }
-      if (existingRoom && !claimSeat(roomId, existingRoom, socket.data.playerId, settle)) {
+      if (existingRoom && !claimSeat(roomId, existingRoom, socket.data.playerId, settleAfterLeave)) {
         socket.emit("join-error", "room-full");
         return;
       }
 
       if (socket.data.roomId !== roomId) {
-        leaveCurrentRoom(io, socket, settle);
+        leaveCurrentRoom(io, socket, settleAfterLeave);
       }
 
       void socket.join(channelOf(roomId));
@@ -716,7 +717,7 @@ export const setupSocketHandlers = (io: GameServer) => {
       // Not behind safeHandler (it carries no payload to parse), but it needs the same guarantee: an exception
       // escaping a listener stops the whole process, and with it every room.
       try {
-        leaveCurrentRoom(io, socket, settle, true);
+        leaveCurrentRoom(io, socket, settleAfterLeave, true);
       } catch (error) {
         logger.error("[socket] disconnect cleanup failed:", error);
       }

@@ -42,7 +42,6 @@ export function GameCarousel({ games, selectedId, onSelect, votes, players, enab
             index={index}
             selected={game.id === selectedId}
             voters={players.filter(({ alias }) => votes.some((vote) => vote.alias === alias && vote.game === game.id))}
-            playerCount={players.length}
             enabled={enabled}
             onSelect={() => onSelect(game.id)}
           />

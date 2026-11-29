@@ -491,7 +491,8 @@ describe('a room that plays the Word Search', () => {
 
     it('restarts when the room agrees, and tells that nothing is pending any more', async () => {
       const { roomId, first, second } = await twoWithAWord();
-      const asked = next(first, 'word-search:request');
+      // Waited for on the client that is listened to next: each client gets its own copy, in its own time.
+      const asked = next(second, 'word-search:request');
       second.emit('restart-game', 'hard');
       await asked;
       const started = next(second, 'game-started');
@@ -522,18 +523,15 @@ describe('a room that plays the Word Search', () => {
       const third = await connect();
       await join(third, roomId);
       const { started } = watch(first);
-      let told = next(first, 'word-search:request');
+      const told = next(first, 'word-search:request');
       third.emit('restart-game', 'hard');
-      await told;
-
-      told = next(first, 'word-search:request');
-      second.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
-      expect((await told)?.agree).toHaveLength(2);
+      // One yes out of three is not enough.
+      expect((await told)?.agree).toHaveLength(1);
       await flush(first);
       expect(started).not.toHaveBeenCalled();
 
       const restarted = next(first, 'game-started');
-      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
+      second.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
       expect(asWordSearch(await restarted).difficulty).toBe('hard');
     });
 
@@ -542,7 +540,7 @@ describe('a room that plays the Word Search', () => {
       const third = await connect();
       await join(third, roomId);
       const aliases = [...rooms.get(roomId)!.aliases.values()];
-      let told = next(first, 'word-search:request');
+      let told = next(second, 'word-search:request');
       second.emit('restart-game', 'hard');
       await told;
 
@@ -668,10 +666,16 @@ describe('a room that plays the Word Search', () => {
     it('applies when a player who did not agree leaves and the yes that are left are a majority', async () => {
       const { roomId, first, second } = await twoWithAWord();
       const third = await connect();
+      const fourth = await connect();
       await join(third, roomId);
-      const asked = next(first, 'word-search:request');
+      await join(fourth, roomId);
+      let told = next(first, 'word-search:request');
       second.emit('restart-game', 'hard');
-      await asked;
+      await told;
+      told = next(first, 'word-search:request');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
+      // Two yes out of four is half, not more.
+      expect((await told)?.agree).toHaveLength(2);
       const restarted = next(first, 'game-started');
 
       third.disconnect();

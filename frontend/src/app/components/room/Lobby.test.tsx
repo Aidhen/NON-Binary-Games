@@ -92,12 +92,11 @@ describe('Lobby', () => {
     expect(onVote).toHaveBeenCalledExactlyOnceWith('first');
   });
 
-  it('does not take the vote of another player for the vote of this one, and says how the choice is going', () => {
+  it('does not take the vote of another player for the vote of this one, and says who wants what', () => {
     renderLobby({ votes: [{ alias: fox.alias, game: 'first' as GameId }] });
 
     expect(openButton()).toHaveAccessibleName('Open games.first.title');
     expect(screen.getByText('Blue Fox wants games.first.title')).toBeInTheDocument();
-    expect(box('first')).toHaveTextContent('1 of 2 votes');
   });
 
   it('keeps a game that is only announced closed: it is not a button and cannot be picked', () => {

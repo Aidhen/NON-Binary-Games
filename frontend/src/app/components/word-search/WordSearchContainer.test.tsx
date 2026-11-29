@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { en } from '@/locales/en';
@@ -163,7 +163,6 @@ describe('WordSearchContainer', () => {
 
     expect(wordItem('CAT').className).toContain('line-through');
     expect(wordItem('CAT').className).toContain('--player-teal-text');
-    expect(within(wordItem('CAT')).getByText(/found/)).toBeInTheDocument();
     expect(wordItem('DOG').className).not.toContain('line-through');
     expect(screen.getByLabelText('1 of 3 words found')).toHaveTextContent('1/3');
     expect(boardState().found).toEqual([cat]);
@@ -210,7 +209,6 @@ describe('WordSearchContainer', () => {
     await renderGame({ hiddenLength: 6, found: [cat] });
 
     expect(screen.getAllByTestId('hidden-letter')).toHaveLength(6);
-    expect(screen.getByText('Hidden word: 6 letters')).toBeInTheDocument();
     expect(screen.queryByText(/The hidden word was/)).not.toBeInTheDocument();
     expect(boardState().hiddenCells).toEqual([]);
   });

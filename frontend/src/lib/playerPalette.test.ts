@@ -91,28 +91,33 @@ describe('the text and the lines of every theme', () => {
 });
 
 const PLUM = '#3A2E3F';
+const LIDS = ['lid-sudoku', 'lid-takuzu', 'lid-flower-field', 'lid-word-search', 'lid-memory'];
 
 describe('the game boxes of every theme', () => {
   describe.each(Object.keys(themes))('%s', (theme) => {
     const variables = themes[theme];
     const block = css.slice(css.indexOf(theme === 'light' ? ':root, [data-theme="light"]' : `[data-theme="${theme}"]`)).split('\n}\n')[0];
 
-    it('defines the four lids, the Takuzu one split between its two tiles', () => {
-      for (const name of ['lid-sudoku', 'lid-flower-field', 'lid-word-search', 'lid-takuzu-a', 'lid-takuzu-b']) {
-        expect(variables[name], name).toMatch(/^#[0-9a-fA-F]{6}$/);
-      }
-      expect(block).toMatch(/--lid-takuzu: linear-gradient\(135deg, var\(--lid-takuzu-a\) 50%, var\(--lid-takuzu-b\) 50%\);/);
+    it('defines one solid lid for each of the five games', () => {
+      for (const name of LIDS) expect(variables[name], name).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(block).not.toMatch(/lid-takuzu-[ab]|linear-gradient/);
+    });
+
+    it('keeps the Takuzu tile text readable (4.5:1): 0 on mint, 1 on sand', () => {
+      const light = themes.light;
+      expect(contrast(light['takuzu-zero-ink'], light['takuzu-zero-bg'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(light['takuzu-one-ink'], light['takuzu-one-bg'])).toBeGreaterThanOrEqual(4.5);
     });
 
     it('keeps the plum outline visible (3:1) on every lid, and the plum letters of Word Search readable (4.5:1) on its sunflower', () => {
-      for (const name of ['lid-sudoku', 'lid-flower-field', 'lid-word-search', 'lid-takuzu-a', 'lid-takuzu-b']) {
+      for (const name of LIDS) {
         expect(contrast(PLUM, variables[name]), `outline on ${name}`).toBeGreaterThanOrEqual(3);
       }
       expect(contrast(PLUM, variables['lid-word-search'])).toBeGreaterThanOrEqual(4.5);
     });
 
     it('gives each game its own lid', () => {
-      const lids = ['lid-sudoku', 'lid-flower-field', 'lid-word-search', 'lid-takuzu-a'].map((name) => variables[name].toLowerCase());
+      const lids = LIDS.map((name) => variables[name].toLowerCase());
       expect(new Set(lids).size).toBe(lids.length);
     });
   });

@@ -35,9 +35,4 @@ describe('GameToolbar', () => {
     expect(onToggleSettings).toHaveBeenCalledOnce();
   });
 
-  it('shows the heads of the players before the level, when it has them', () => {
-    render(<GameToolbar difficulty="easy" isSettingsOpen={false} onToggleSettings={() => {}} heads={<ul aria-label="heads" />} />);
-
-    expect(screen.getByRole('list', { name: 'heads' })).toBeInTheDocument();
-  });
 });

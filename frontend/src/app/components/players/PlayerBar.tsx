@@ -72,9 +72,9 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
 
   if (heads) {
     return (
-      <div ref={root} className="relative">
+      <div ref={root} className="relative flex w-full justify-center">
         {players.length > 0 && (
-          <ul aria-label={t('players.title')} className="flex flex-wrap items-center gap-1.5 pb-4 pl-1">
+          <ul aria-label={t('players.title')} className="flex flex-wrap items-center justify-center gap-1.5 pb-4">
             {[...(own ? [own] : []), ...others].map((player) => {
               const isSelf = player.alias === self;
               const name = playerName(t, player);
@@ -99,13 +99,13 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
         )}
 
         {namedPlayer && (
-          <p className="absolute left-0 top-full z-20 -mt-1 whitespace-nowrap rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
+          <p className="absolute left-1/2 top-full z-20 -mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--paper)] px-3 py-1 text-xs font-bold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]">
             {playerName(t, namedPlayer)}
           </p>
         )}
 
         {open && own && (
-          <div className="absolute left-0 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2rem))]">
+          <div className="absolute left-1/2 top-full z-20 mt-1 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2">
             <ColorPicker id={pickerId} current={own.color} others={others} onPick={(color) => { onPickColor(color); closePicker(); }} onClose={closePicker} />
           </div>
         )}

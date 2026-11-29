@@ -1,5 +1,4 @@
 'use client';
-import type { ReactNode } from 'react';
 import type { DifficultyLevel } from '@nbg/shared';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 
@@ -7,18 +6,14 @@ interface GameToolbarProps {
   difficulty: DifficultyLevel;
   isSettingsOpen: boolean;
   onToggleSettings: () => void;
-  /** The players, as heads, at the start of the row. */
-  heads?: ReactNode;
 }
 
 /** The row above the board of every game: the level being played, and the button that opens and closes its settings. */
-export function GameToolbar({ difficulty, isSettingsOpen, onToggleSettings, heads }: Readonly<GameToolbarProps>) {
+export function GameToolbar({ difficulty, isSettingsOpen, onToggleSettings }: Readonly<GameToolbarProps>) {
   const { t } = useTranslation();
 
   return (
-    <div className="flex w-full items-center justify-between gap-x-2 gap-y-2 has-[li:nth-child(4)]:flex-wrap">
-      {/* From four players on the heads take a row of their own instead of pushing the settings out. */}
-      {heads && <div className="has-[li:nth-child(4)]:basis-full">{heads}</div>}
+    <div className="flex w-full items-center justify-between gap-2">
       {/* A label, not a button: only the settings are pressed. */}
       <p className="mr-auto whitespace-nowrap text-xs sm:text-sm font-bold uppercase tracking-wider text-[var(--subtitle-text)]">
         {t('sudoku.mode')}: {t(`sudoku.${difficulty}`)}

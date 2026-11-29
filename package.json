@@ -1,6 +1,9 @@
 {
   "name": "non-binary-games-monorepo",
   "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
   "workspaces": [
     "frontend",
     "backend",

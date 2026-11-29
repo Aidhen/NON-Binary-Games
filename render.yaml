@@ -12,6 +12,9 @@ services:
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:
+      # Same major as Docker and CI. The dashboard already sets it: this line writes it down.
+      - key: NODE_VERSION
+        value: "24"
       - key: NODE_ENV
         value: production
       # Origin of the frontend (CORS), like https://games.example.com. The server does not start without it.

@@ -29,6 +29,15 @@ describe('EmoteArt', () => {
     expect(drawing.childElementCount).toBeGreaterThan(0);
   });
 
+  it('draws a hidden halo copy of the art before the art itself', () => {
+    const { container } = render(<EmoteArt emote={DRAWN[0]} />);
+
+    const halo = container.querySelector('svg > g.nbg-halo')!;
+    expect(halo).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('svg')!.firstElementChild).toBe(halo);
+    expect(halo.childElementCount).toBeGreaterThan(0);
+  });
+
   it('is decoration unless it is given a label', () => {
     const { container } = render(<EmoteArt emote={DRAWN[0]} />);
 

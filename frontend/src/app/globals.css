@@ -538,6 +538,10 @@ body::after {
   }
 }
 
+/* Cream halo of the emotes (art/src/emotes/EmoteArt.tsx): a copy of the drawing, all one colour and thicker, under the real one. --art-halo exists only in the dark themes, so in the light ones the copy is transparent. */
+.nbg-halo *:not([fill="none"]) { fill: var(--art-halo, transparent); }
+.nbg-halo * { stroke: var(--art-halo, transparent); stroke-width: var(--halo-w); stroke-linejoin: round; stroke-linecap: round; }
+
 /* Memory: a card turns on its vertical axis. Only transform and opacity move. */
 .memory-flip { perspective: 700px; }
 

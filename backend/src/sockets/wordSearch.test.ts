@@ -840,28 +840,32 @@ describe('a room that plays the Word Search', () => {
   });
 
   describe('with a budget of restarts that is used up when the room agrees', () => {
+    // A short window, waited for in real time: the limiters read the clock they were built with, so faking Date
+    // after the server started would not move them.
+    const WINDOW_MS = 600;
+
     beforeAll(async () => {
       await stopServer();
+      restartLimit.windowMs = WINDOW_MS;
       await startServer({ restart: 1 });
     });
 
+    afterAll(() => { restartLimit.windowMs = 60 * 1000; });
+
     afterEach(() => {
-      vi.useRealTimers();
       clients.splice(0).forEach((client) => client.disconnect());
     });
 
     it('applies the change when a player agrees again once the budget is back, with no new question', async () => {
-      // The budget is a window of a minute of the clock of the server: fixed here, so that no test depends on how long it takes.
-      vi.useFakeTimers({ toFake: ['Date'] });
-      vi.setSystemTime(2_000_000);
       const roomId = randomUUID();
       const first = await connect();
       const second = await connect();
       await openWordSearch(first, roomId);
       await join(second, roomId);
-      // With no word found a restart needs no yes: it spends the only restart of the window.
+      // With no word found a restart needs no yes: it spends the only restart of the window of the player who will
+      // tip the majority later (in tests each socket is its own budget, as it has no address).
       const restarted = next(second, 'game-started');
-      second.emit('restart-game', 'hard');
+      first.emit('restart-game', 'hard');
       await restarted;
       first.emit('word-search:select', { from: CAT[0], to: CAT[1] });
       await flush(first);
@@ -880,7 +884,7 @@ describe('a room that plays the Word Search', () => {
       expect(rooms.get(roomId)!.wordSearchRequest?.agree.size).toBe(2);
       expect(gameOf(roomId).difficulty).toBe('hard');
 
-      vi.setSystemTime(2_000_000 + restartLimit.windowMs + 1);
+      await new Promise((resolve) => { setTimeout(resolve, WINDOW_MS + 20); });
       const applied = next(second, 'game-started');
       first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'expert' } });
 

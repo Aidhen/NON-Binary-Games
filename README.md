@@ -94,6 +94,13 @@ docker compose run --rm node-cli npm run lint --workspace=frontend
 
 Local development works with the defaults. The variables needed in production are documented in [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example), and the Render service is described in [`render.yaml`](render.yaml).
 
+In production the backend is bundled by `npm run build --workspace=backend` (esbuild, which also inlines the TypeScript sources of `@nbg/shared`) and started with `node dist/index.js`. Local development keeps using `tsx watch`. `NEXT_PUBLIC_SOCKET_URL` is required for a production build of the frontend: without it the build fails.
+
+### Repository rules
+
+- `main` is protected: changes arrive through a pull request and need the `validate` check (CI) to pass. Force pushes and deletion of `main` are blocked. The owner can merge without a second approval.
+- Vulnerabilities are reported privately, see [`SECURITY.md`](SECURITY.md).
+
 ---
 
 ## License

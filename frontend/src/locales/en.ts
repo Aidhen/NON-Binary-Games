@@ -250,6 +250,10 @@ export const en = {
   lobby: {
     yourRoom: "Your room",
     invite: "Send the link to whoever you want at the table.",
+    aloneTitle: "Nobody else is here yet.",
+    aloneBefore: "If someone sent you this link, it may no longer work: ask them for a new one, or",
+    aloneNew: "open a room of your own",
+    aloneAfter: ".",
     title: "Pick a box",
     hint: "Everybody picks one. A box opens when more than half of the room wants it.",
     games: "Games",

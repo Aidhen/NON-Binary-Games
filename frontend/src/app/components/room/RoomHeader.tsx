@@ -42,7 +42,7 @@ export function RoomHeader({ roomId, players, self, tableVotes, onVoteTable }: R
   const nameList = names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${t('lobby.and')} ${names.at(-1)}`;
 
   return (
-    <header className="mb-3 flex w-full max-w-[500px] flex-col gap-2 rounded-[var(--radius-paper)] bg-[var(--paper)] px-2.5 py-2 shadow-[var(--shadow-paper)] sm:mb-6 sm:px-4 sm:py-3">
+    <header className="mb-2 flex w-full max-w-[500px] flex-col gap-2 rounded-[var(--radius-paper)] bg-[var(--paper)] px-2.5 py-2 shadow-[var(--shadow-paper)] sm:mb-6 sm:px-4 sm:py-3">
       <div className="flex items-center justify-between gap-1.5 sm:gap-2">
         <h1 className="font-display text-lg font-extrabold leading-tight">
           <span aria-hidden="true" className="hidden sm:inline">{t('sudoku.room')}: </span>

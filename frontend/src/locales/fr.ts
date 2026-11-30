@@ -254,6 +254,10 @@ export const fr: Translations = {
   lobby: {
     yourRoom: "Ton salon",
     invite: "Envoie le lien à qui tu veux avoir à table.",
+    aloneTitle: "Il n’y a encore personne d’autre.",
+    aloneBefore: "Si quelqu’un t’a envoyé ce lien, il ne fonctionne peut-être plus : demande-en un nouveau, ou",
+    aloneNew: "ouvre un salon à toi",
+    aloneAfter: ".",
     title: "Choisis une boîte",
     hint: "Chaque personne en choisit une. Une boîte s'ouvre quand plus de la moitié du salon la veut.",
     games: "Jeux",

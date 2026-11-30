@@ -145,7 +145,7 @@ export function TakuzuContainer({ roomId }: Readonly<{ roomId: string }>) {
   if (!grid || !initial) return <ServerLoader status={status} onRetry={retry} />;
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
+    <div className="flex flex-col items-center gap-2 sm:gap-6 w-full max-w-[500px] mx-auto relative">
       <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />

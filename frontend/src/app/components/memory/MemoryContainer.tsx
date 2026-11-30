@@ -210,7 +210,7 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
   const fill = (text: string) => text.replace('{found}', String(table.matched.size / 2)).replace('{total}', String(table.cards / 2));
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] sm:max-w-[900px] lg:max-w-[1080px] mx-auto relative">
+    <div className="flex flex-col items-center gap-2 sm:gap-6 w-full max-w-[500px] sm:max-w-[900px] lg:max-w-[1080px] mx-auto relative">
       <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={table.difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />

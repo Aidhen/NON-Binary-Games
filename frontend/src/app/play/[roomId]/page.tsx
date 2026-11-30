@@ -6,12 +6,15 @@ import { roomIdSchema } from '@nbg/shared';
 import { RoomContainer } from '@/app/components/room/RoomContainer';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { useNewRoom } from '@/lib/useNewRoom';
+import { useFocusMode } from '@/lib/focusMode';
+import { cn } from '@/lib/utils';
 import { BUTTON_PRIMARY } from '@/app/components/site/styles';
 
 export default function PlayRoomPage() {
   const { t } = useTranslation();
   const params = useParams();
   const openNewRoom = useNewRoom();
+  const focused = useFocusMode();
   // The server only accepts the ids the app generates: a link with any other id would wait for a game that never starts.
   const parsedRoomId = roomIdSchema.safeParse(params.roomId);
 
@@ -28,7 +31,7 @@ export default function PlayRoomPage() {
   }
 
   return (
-    <div className="w-full flex flex-col items-center p-4 sm:p-8">
+    <div className={cn("w-full flex flex-col items-center p-4 sm:p-8", focused && "max-sm:pt-2")}>
       <RoomContainer roomId={parsedRoomId.data} />
     </div>
   );

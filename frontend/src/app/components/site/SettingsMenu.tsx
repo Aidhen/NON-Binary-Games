@@ -3,12 +3,13 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { LanguageSelector } from '../ui/LanguageSelector';
 import { ThemeSelector } from '../ui/ThemeSelector';
+import { cn } from '@/lib/utils';
 
 /**
  * Theme and language behind one small button, for a phone, where two wide dropdowns would take a row of the
- * screen that a game needs. The panel opens under the button and closes on Escape or a tap outside.
+ * screen that a game needs. `compact` is the slimmer button of the header in a game. The panel opens under the button and closes on Escape or a tap outside.
  */
-export function SettingsMenu() {
+export function SettingsMenu({ compact = false }: Readonly<{ compact?: boolean }>) {
   const { t } = useTranslation();
   const panelId = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -43,7 +44,7 @@ export function SettingsMenu() {
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={() => setIsOpen((open) => !open)}
-        className="flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--paper)] font-display text-base font-extrabold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]"
+        className={cn("flex cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-[var(--paper)] font-display text-base font-extrabold text-[var(--title-text)] shadow-[var(--shadow-paper-sm)]", compact ? "size-10" : "size-11")}
       >
         <span aria-hidden="true">Aa</span>
       </button>

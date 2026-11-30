@@ -74,7 +74,7 @@ export function PlayerBar({ players, self, highlightedAlias, onPickColor, onHigh
     return (
       <div ref={root} className="relative flex w-full justify-center">
         {players.length > 0 && (
-          <ul aria-label={t('players.title')} className="flex flex-wrap items-center justify-center gap-1.5 pb-4">
+          <ul aria-label={t('players.title')} className="flex flex-wrap items-center justify-center gap-1.5 pb-2">
             {[...(own ? [own] : []), ...others].map((player) => {
               const isSelf = player.alias === self;
               const name = playerName(t, player);

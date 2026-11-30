@@ -298,7 +298,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
+    <div className="flex flex-col items-center gap-2 sm:gap-6 w-full max-w-[500px] mx-auto relative">
       <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />
@@ -374,7 +374,7 @@ export function SudokuContainer({ roomId }: Readonly<{ roomId: string }>) {
             onClick={handleClear}
             disabled={!selectedCell || isGameWon}
             className={cn(
-              "cursor-pointer p-2 sm:p-3 text-xl font-bold rounded-[var(--radius-control)] transition-all duration-150 motion-reduce:transition-none",
+              "cursor-pointer p-2 sm:p-3 text-xl leading-6 font-bold rounded-[var(--radius-control)] transition-all duration-150 motion-reduce:transition-none",
               "bg-[var(--number-error)]/10 text-[var(--number-error)] hover:bg-[var(--number-error)]/20 active:translate-y-0.5",
               "disabled:opacity-50 disabled:cursor-not-allowed"
             )}

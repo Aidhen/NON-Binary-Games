@@ -51,7 +51,7 @@ export function PlayerChip({ profile, name, isSelf, isHighlighted, expanded, lab
       >
         <AnimalHead animal={profile.animal} color={profile.color} className="size-7" />
         {isSelf && (
-          <span aria-hidden="true" className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[10px] font-bold uppercase leading-none tracking-wider text-[var(--subtitle-text)]">
+          <span aria-hidden="true" className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--paper)] px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wider shadow-[var(--shadow-paper-sm)] text-[var(--subtitle-text)]">
             {t('players.you')}
           </span>
         )}

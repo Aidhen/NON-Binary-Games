@@ -119,7 +119,7 @@ export function WordSearchContainer({ roomId }: Readonly<{ roomId: string }>) {
   const fill = (text: string) => text.replace('{found}', counter.found).replace('{total}', counter.total);
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 w-full max-w-[500px] mx-auto relative">
+    <div className="flex flex-col items-center gap-2 sm:gap-6 w-full max-w-[500px] mx-auto relative">
       <PlayerBar variant="heads" players={players} self={self} highlightedAlias={highlighted} onPickColor={setColor} onHighlight={highlight} />
 
       <GameToolbar difficulty={puzzle.difficulty} isSettingsOpen={isSettingsOpen} onToggleSettings={() => setIsSettingsOpen(!isSettingsOpen)} />

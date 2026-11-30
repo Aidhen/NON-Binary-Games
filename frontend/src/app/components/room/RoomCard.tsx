@@ -5,6 +5,7 @@ import { CopyLinkButton } from './CopyLinkButton';
 import { RoomCode } from './RoomCode';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { useHighlight } from '@/lib/useHighlight';
+import { useNewRoom } from '@/lib/useNewRoom';
 
 interface RoomCardProps {
   roomId: string;
@@ -12,6 +13,8 @@ interface RoomCardProps {
   players: PlayerProfile[];
   /** Who the player is in that list (their alias), once the server has said so. */
   self: string | null;
+  /** Came by a link to a room that was empty: says the link may be old instead of the invitation. */
+  arrivedAlone?: boolean;
   onPickColor: (color: PlayerColor) => void;
 }
 
@@ -20,10 +23,11 @@ interface RoomCardProps {
  * what lets people in), the button that copies the link, who is here, and, for whoever is alone, what to do next.
  * It sits above the boxes so that on a phone the invite is in the first screen.
  */
-export function RoomCard({ roomId, players, self, onPickColor }: Readonly<RoomCardProps>) {
+export function RoomCard({ roomId, players, self, arrivedAlone = false, onPickColor }: Readonly<RoomCardProps>) {
   const { t } = useTranslation();
   const { highlighted, highlight } = useHighlight();
   const alone = players.length < 2;
+  const openNewRoom = useNewRoom();
 
   return (
     <section
@@ -36,7 +40,14 @@ export function RoomCard({ roomId, players, self, onPickColor }: Readonly<RoomCa
         </h1>
         <CopyLinkButton />
       </div>
-      {alone && <p className="text-sm font-medium text-[var(--subtitle-text)]">{t('lobby.invite')}</p>}
+      {alone && arrivedAlone && (
+        <p className="text-sm font-medium text-[var(--subtitle-text)]">
+          <strong className="font-bold text-[var(--title-text)]">{t('lobby.aloneTitle')}</strong> {t('lobby.aloneBefore')}{' '}
+          <button type="button" onClick={openNewRoom} className="cursor-pointer font-bold text-[var(--title-text)] underline">{t('lobby.aloneNew')}</button>
+          {t('lobby.aloneAfter')}
+        </p>
+      )}
+      {alone && !arrivedAlone && <p className="text-sm font-medium text-[var(--subtitle-text)]">{t('lobby.invite')}</p>}
 
       <PlayerBar players={players} self={self} highlightedAlias={highlighted} onPickColor={onPickColor} onHighlight={highlight} align="start" />
     </section>

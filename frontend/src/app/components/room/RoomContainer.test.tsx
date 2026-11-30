@@ -43,6 +43,8 @@ vi.mock('@/lib/i18n/TranslationContext', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock('@/lib/useNewRoom', () => ({ useNewRoom: () => vi.fn(), wasCreatedHere: () => false }));
+
 vi.mock('next/link', () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));

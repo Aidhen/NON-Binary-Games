@@ -12,6 +12,10 @@ vi.mock('@/lib/i18n/TranslationContext', async () => {
   return { useTranslation: () => ({ t }) };
 });
 
+// What the page opened itself is only known to useNewRoom; the test says which rooms those are.
+const mocks = vi.hoisted(() => ({ createdHere: new Set<string>(), openNewRoom: vi.fn() }));
+vi.mock('@/lib/useNewRoom', () => ({ useNewRoom: () => mocks.openNewRoom, wasCreatedHere: (id: string) => mocks.createdHere.has(id) }));
+
 const Cover = ({ index }: { index: number }) => <span data-testid="cover" data-index={index} />;
 const available = (id: string): GameEntry => ({ id: id as GameId, status: 'available', titleKey: `games.${id}.title`, Cover, minPlayers: 1, maxPlayers: 5, Game: () => null });
 const soon = (id: string): GameEntry => ({ id, status: 'soon', titleKey: `games.${id}.title`, Cover, minPlayers: 2, maxPlayers: 2 });
@@ -36,6 +40,8 @@ const box = (id: string) => screen.getByRole('button', { name: new RegExp(`^game
 const openButton = () => screen.getByRole('button', { name: /^Open\b|Take my vote back/ });
 
 beforeEach(() => {
+  mocks.createdHere.clear();
+  mocks.openNewRoom.mockClear();
   onVote.mockClear();
   onRetry.mockClear();
 });
@@ -114,6 +120,7 @@ describe('Lobby', () => {
   });
 
   it('puts the room strip before the boxes, and the invite line only when the player is alone', () => {
+    mocks.createdHere.add(ROOM);
     const view = renderLobby({ players: [koala] });
 
     const strip = screen.getByRole('region', { name: 'Your room' });
@@ -123,6 +130,55 @@ describe('Lobby', () => {
 
     view.rerender(<Lobby roomId={ROOM} games={oneGame} players={[koala, fox]} self={koala.alias} votes={[]} status="connected" onRetry={onRetry} onVote={onVote} onPickColor={vi.fn()} />);
     expect(screen.queryByText('Send the link to whoever you want at the table.')).not.toBeInTheDocument();
+  });
+
+  describe('alone in a room the page did not create', () => {
+    const rerender = (view: ReturnType<typeof renderLobby>, players: PlayerProfile[], votes: LobbyVote[] | null = []) =>
+      view.rerender(<Lobby roomId={ROOM} games={oneGame} players={players} self={koala.alias} votes={votes} status="connected" onRetry={onRetry} onVote={onVote} onPickColor={vi.fn()} />);
+
+    it('says nobody is here, instead of the invite, with a way to open a room of their own', () => {
+      renderLobby({ players: [koala] });
+
+      expect(screen.getByText('Nobody else is here yet.')).toBeInTheDocument();
+      expect(screen.queryByText('Send the link to whoever you want at the table.')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'open a room of your own' }));
+      expect(mocks.openNewRoom).toHaveBeenCalledOnce();
+    });
+
+    it('is not shown to the player who opened the room, who keeps the invite', () => {
+      mocks.createdHere.add(ROOM);
+      renderLobby({ players: [koala] });
+
+      expect(screen.queryByText('Nobody else is here yet.')).not.toBeInTheDocument();
+      expect(screen.getByText('Send the link to whoever you want at the table.')).toBeInTheDocument();
+    });
+
+    it('is not shown when the room already has company', () => {
+      renderLobby({ players: [koala, fox] });
+
+      expect(screen.queryByText('Nobody else is here yet.')).not.toBeInTheDocument();
+      expect(screen.queryByText('Send the link to whoever you want at the table.')).not.toBeInTheDocument();
+    });
+
+    it('waits for the answer of the room: nothing while the join is pending', () => {
+      const view = renderLobby({ players: [], votes: null });
+      expect(screen.queryByText('Nobody else is here yet.')).not.toBeInTheDocument();
+
+      rerender(view, [koala]);
+      expect(screen.getByText('Nobody else is here yet.')).toBeInTheDocument();
+    });
+
+    it('ends for good when somebody joins, also if they leave again', () => {
+      const view = renderLobby({ players: [koala] });
+      expect(screen.getByText('Nobody else is here yet.')).toBeInTheDocument();
+
+      rerender(view, [koala, fox]);
+      expect(screen.queryByText('Nobody else is here yet.')).not.toBeInTheDocument();
+
+      rerender(view, [koala]);
+      expect(screen.queryByText('Nobody else is here yet.')).not.toBeInTheDocument();
+      expect(screen.getByText('Send the link to whoever you want at the table.')).toBeInTheDocument();
+    });
   });
 
   it('keeps the boxes in one row from 1000px, wrapped from 640px and swiping below', () => {

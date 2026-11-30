@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { useTranslation } from '@/lib/i18n/TranslationContext';
 import { playerName } from '@/lib/playerNames';
 import type { ConnectionStatus } from '@/lib/useConnectionStatus';
+import { useArrivedAlone } from '@/lib/useArrivedAlone';
 
 interface LobbyProps {
   roomId: string;
@@ -37,6 +38,7 @@ export function Lobby({ roomId, games, players, self, votes, status, onRetry, on
   const [lookedAt, setLookedAt] = useState<GameId | null>(null);
 
   const ready = votes !== null;
+  const arrivedAlone = useArrivedAlone(roomId, ready, players.length);
   const ownVote = votes?.find(({ alias }) => alias === self)?.game ?? null;
   const votesFor = (id: string) => (votes ?? []).filter((vote) => vote.game === id);
   // The box with the most votes, the first of them when they are tied: the table opens on what the room leans to.
@@ -62,7 +64,7 @@ export function Lobby({ roomId, games, players, self, votes, status, onRetry, on
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:gap-5 sm:max-w-[60rem]">
       {/* The room strip comes first, so that on a phone the invite is in the first screen; the table follows. */}
-      <RoomCard roomId={roomId} players={players} self={self} onPickColor={onPickColor} />
+      <RoomCard roomId={roomId} players={players} self={self} arrivedAlone={arrivedAlone} onPickColor={onPickColor} />
 
       <section aria-labelledby="lobby-title" className="flex min-w-0 flex-col gap-2 sm:gap-3">
         <div className="flex flex-col gap-1">

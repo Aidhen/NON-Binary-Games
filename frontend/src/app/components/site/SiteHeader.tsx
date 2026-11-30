@@ -29,10 +29,10 @@ export function SiteHeader() {
     <header className={cn(
         "mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:px-8 sm:py-6",
         // In a game the header is only the logo and the settings: a phone gets the rows back for the board.
-        focused ? "px-4 py-2" : "p-4"
+        focused ? "px-4 py-1" : "p-4"
       )}>
       <Link href="/" aria-label={t('nav.home')} className="flex min-w-0 items-center gap-2">
-        <LogoMark size={focused ? 36 : 44} />
+        <LogoMark size={focused ? 32 : 44} />
         <span className="truncate font-display text-xl leading-none sm:text-2xl">
           <span className="font-medium text-[var(--logo-non)]">(non)</span>
           <span className="font-extrabold text-[var(--title-text)]">Binary</span>
@@ -65,7 +65,7 @@ export function SiteHeader() {
         <LanguageSelector />
       </div>
       <div className="sm:hidden">
-        <SettingsMenu />
+        <SettingsMenu compact={focused} />
       </div>
     </header>
   );

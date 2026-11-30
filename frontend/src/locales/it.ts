@@ -252,6 +252,10 @@ export const it: Translations = {
   lobby: {
     yourRoom: "La tua stanza",
     invite: "Manda il link a chi vuoi al tavolo.",
+    aloneTitle: "Non c’è ancora nessun altro.",
+    aloneBefore: "Se qualcuno ti ha mandato questo link, potrebbe non funzionare più: chiedi un link nuovo, oppure",
+    aloneNew: "apri una stanza tua",
+    aloneAfter: ".",
     title: "Scegli una scatola",
     hint: "Ognuno ne sceglie una. La scatola si apre quando la vuole più di metà della stanza.",
     games: "Giochi",

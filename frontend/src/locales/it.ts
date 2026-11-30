@@ -394,7 +394,7 @@ export const it: Translations = {
       tagline: "Parole nascoste, trovate insieme",
       description: "Trovate le parole nascoste nella griglia. Ogni parola trovata resta segnata nel tuo colore.",
       rule3: "Cinque livelli, dalla griglia 6×6 alla 12×12, con più direzioni man mano che crescono.",
-      rule4: "Parole in italiano o in inglese: la stanza può passare dall'una all'altra."
+      rule4: "Parole in italiano, in inglese o in francese: la stanza può passare dall'una all'altra."
     },
     memory: {
       tagline: "Coppie da trovare insieme",

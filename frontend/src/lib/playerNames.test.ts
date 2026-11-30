@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLAYER_ANIMALS, PLAYER_COLORS } from '@nbg/shared';
 import { en } from '@/locales/en';
 import { it as italian } from '@/locales/it';
+import { fr as french } from '@/locales/fr';
 import type { Translations } from '@/locales/en';
 import { ANIMAL_ART_IDS } from '@nbg/art';
 import { animalArtId, playerName } from './playerNames';
@@ -12,6 +13,7 @@ const translatorOf = (dictionary: Translations) => (path: string): string =>
 
 const english = translatorOf(en);
 const italiano = translatorOf(italian);
+const francais = translatorOf(french);
 
 describe('playerName', () => {
   it('puts the color before the animal in English', () => {
@@ -26,7 +28,7 @@ describe('playerName', () => {
     expect(playerName(italiano, { animal: 'owl', color: 'green' })).toBe('Gufo Verde');
   });
 
-  it.each([['English', english], ['Italian', italiano]])('gives every animal with every color a name of its own in %s', (_language, t) => {
+  it.each([['English', english], ['Italian', italiano], ['French', francais]])('gives every animal with every color a name of its own in %s', (_language, t) => {
     const names = PLAYER_ANIMALS.flatMap((animal) => PLAYER_COLORS.map((color) => playerName(t, { animal, color })));
 
     expect(new Set(names).size).toBe(PLAYER_ANIMALS.length * PLAYER_COLORS.length);
@@ -35,6 +37,12 @@ describe('playerName', () => {
       expect(name).not.toContain('players.');
       expect(name.trim()).toBe(name);
     }
+  });
+
+  it('puts the color after the animal in French, and makes it agree with it', () => {
+    expect(playerName(francais, { animal: 'fox', color: 'red' })).toBe('Renard Rouge');
+    expect(playerName(francais, { animal: 'octopus', color: 'green' })).toBe('Poulpe Vert');
+    expect(playerName(francais, { animal: 'unicorn', color: 'red' })).toBe('Quelqu\'un');
   });
 
   it('leaves the color out for a color it does not know, and names someone for an animal it does not know', () => {
@@ -52,12 +60,12 @@ describe('playerName', () => {
 });
 
 describe('the dictionaries of the players', () => {
-  it.each([['English', en], ['Italian', italian]])('give every animal a gender in %s', (_language, dictionary) => {
+  it.each([['English', en], ['Italian', italian], ['French', french]])('give every animal a gender in %s', (_language, dictionary) => {
     for (const animal of PLAYER_ANIMALS) expect(['m', 'f']).toContain(dictionary.players.animals[animal].gender);
   });
 
-  it('name exactly the animals and the colors of the contract, in both languages', () => {
-    for (const dictionary of [en, italian]) {
+  it('name exactly the animals and the colors of the contract, in every language', () => {
+    for (const dictionary of [en, italian, french]) {
       expect(Object.keys(dictionary.players.animals).sort()).toEqual([...PLAYER_ANIMALS].sort());
       expect(Object.keys(dictionary.players.colors).sort()).toEqual([...PLAYER_COLORS].sort());
     }
@@ -65,7 +73,7 @@ describe('the dictionaries of the players', () => {
 });
 
 describe('the texts about a player', () => {
-  it.each([['English', en], ['Italian', italian]])('name the player in every one of them in %s', (_language, dictionary) => {
+  it.each([['English', en], ['Italian', italian], ['French', french]])('name the player in every one of them in %s', (_language, dictionary) => {
     for (const text of [dictionary.players.colorTaken, dictionary.players.highlight]) {
       expect(text).toContain('{name}');
     }

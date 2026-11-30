@@ -27,7 +27,7 @@ export function WordSearchSettingsPanel({ currentDifficulty, onDifficultyChange,
         <span className="text-[var(--title-text)] font-black text-sm uppercase tracking-wide">
           {t('wordSearch.language')}
         </span>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {WORD_LANGUAGES.map((language) => (
             <button
               key={language}

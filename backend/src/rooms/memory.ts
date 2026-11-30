@@ -1,5 +1,5 @@
 import { MEMORY_HAND_MS, MEMORY_MISMATCH_MS, generateMemory } from "@nbg/shared";
-import type { DifficultyLevel, MemoryCardShown, MemoryStartedPayload } from "@nbg/shared";
+import type { DifficultyLevel, MemoryCardShown, MemoryStartedPayload, MemorySyncPayload } from "@nbg/shared";
 import type { MemoryGame } from "./roomStore";
 
 export const createMemory = (difficulty: DifficultyLevel): MemoryGame => ({
@@ -25,6 +25,14 @@ export const memoryStarted = (game: MemoryGame, now: number = Date.now()): Memor
   open: [...game.hands.values()]
     .filter(({ until }) => until > now)
     .map(({ index, alias, until }) => ({ index, face: game.deck[index], alias, closesInMs: until - now })),
+});
+
+/** The table for the player whose flip was refused: what a newcomer is told, and the locks that are still running. */
+export const memorySync = (game: MemoryGame, now: number = Date.now()): MemorySyncPayload => ({
+  ...memoryStarted(game, now),
+  locked: game.locks
+    .filter(({ until }) => until > now)
+    .flatMap(({ indices, until }) => indices.map((index) => ({ index, face: game.deck[index], closesInMs: until - now }))),
 });
 
 export interface FlipResult {

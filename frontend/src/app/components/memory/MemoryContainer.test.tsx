@@ -152,6 +152,22 @@ describe('MemoryContainer', () => {
     expect(sent('memory:flip')).toEqual([{ index: 0 }, { index: 1 }]);
   });
 
+  it('takes the table the server sends for a refused flip: the card stays down and a lock runs out at the time of the server', async () => {
+    await renderGame();
+    fireEvent.click(card(1));
+
+    await dispatch('memory:sync', started({ matched: [], open: [], locked: [{ index: 0, face: MOON, closesInMs: 500 }, { index: 1, face: STAR, closesInMs: 500 }] }));
+
+    expect(screen.getByRole('button', { name: 'The Moon' })).toHaveAttribute('data-state', 'locked');
+    expect(screen.getByRole('button', { name: 'The Star' })).toHaveAttribute('data-state', 'locked');
+    expect(card(3)).toHaveAttribute('data-pending', 'false');
+
+    await advance(500);
+
+    expect(card(1)).toHaveAttribute('data-up', 'false');
+    expect(card(2)).toHaveAttribute('data-up', 'false');
+  });
+
   it('sends nothing for a card that is held, locked or matched', async () => {
     await renderGame({ cards: 12, matched: [{ index: 0, face: MOON }, { index: 1, face: MOON }], open: [{ index: 2, face: STAR, alias: 'friend', closesInMs: 8000 }] });
 

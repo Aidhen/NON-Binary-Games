@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { EMOTE_DRAWINGS } from './drawings';
 
 interface EmoteArtProps {
@@ -9,6 +10,9 @@ interface EmoteArtProps {
   label?: string;
   className?: string;
 }
+
+// Emote strokes are 4 in a 72 box: the cream line is wider so it shows around them (see .nbg-halo in globals.css).
+const HALO_STYLE = { '--halo-w': 6.5 } as CSSProperties;
 
 export const hasEmoteArt = (emote: string): boolean => Object.hasOwn(EMOTE_DRAWINGS, emote);
 
@@ -26,6 +30,7 @@ export function EmoteArt({ emote, size = 32, label, className }: Readonly<EmoteA
   const { id, viewBox, art } = EMOTE_DRAWINGS[emote];
   return (
     <svg {...naming} data-emote-art={id} viewBox={viewBox} width={size} height={size} className={className}>
+      <g className="nbg-halo" style={HALO_STYLE} aria-hidden>{art}</g>
       {art}
     </svg>
   );

@@ -396,7 +396,7 @@ export const en = {
       tagline: "Hidden words, found together",
       description: "Find the words hidden in the grid. Every word you find is marked in your color.",
       rule3: "Five levels, from 6×6 to 12×12, with more directions as they grow.",
-      rule4: "Words in English or Italian: the room can switch between the two."
+      rule4: "Words in English, Italian or French: the room can switch between them."
     },
     memory: {
       tagline: "Matching pairs, found together",

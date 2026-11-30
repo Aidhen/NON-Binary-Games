@@ -15,7 +15,7 @@ I had this idea while looking for ways to pass the time with my long-distance pa
 - **Game engines.** Generators and validators are pure TypeScript in a shared package, used by both server and client. Every puzzle has exactly one solution and can be solved by deduction alone, and the solution never leaves the server: the Sudoku mode that compares with it asks the server which cells are wrong.
 - **Pluggable games.** The server accepts a closed list of game ids, and the frontend has a registry of games. A room starts at a table where the players vote, and the game opens when more than half of the room wants it. Going back to the table to pick another game is voted the same way.
 - **No accounts.** A browser is identified by an anonymous id kept in `localStorage`, which lets players keep their name and color when they reconnect. Players can only exchange values from fixed sets (digits, emotes): there is no free text between them.
-- **Interface.** Next.js and React, Tailwind with the themes as CSS variables, translations in plain TypeScript dictionaries (English and Italian), drawings as inline SVG components.
+- **Interface.** Next.js and React, Tailwind with the themes as CSS variables, translations in plain TypeScript dictionaries (English, Italian and French), drawings as inline SVG components.
 
 ### Hosting
 
@@ -52,7 +52,7 @@ Five games are playable online. What changed in each version is in the [releases
 
 **Games**
 - [ ] Harder Sudoku levels that still never need a guess ([#62](https://github.com/Aidhen/NON-Binary-Games/issues/62)).
-- [ ] A third language for the interface and the word lists ([#76](https://github.com/Aidhen/NON-Binary-Games/issues/76)).
+- [x] A third language for the interface and the word lists ([#76](https://github.com/Aidhen/NON-Binary-Games/issues/76)).
 
 **Later**
 - [ ] Rooms that survive restarts (Redis), when the hosting allows it.
@@ -93,6 +93,13 @@ docker compose run --rm node-cli npm run lint --workspace=frontend
 ### Configuration
 
 Local development works with the defaults. The variables needed in production are documented in [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example), and the Render service is described in [`render.yaml`](render.yaml).
+
+In production the backend is bundled by `npm run build --workspace=backend` (esbuild, which also inlines the TypeScript sources of `@nbg/shared`) and started with `node dist/index.js`. Local development keeps using `tsx watch`. `NEXT_PUBLIC_SOCKET_URL` is required for a production build of the frontend: without it the build fails.
+
+### Repository rules
+
+- `main` is protected: changes arrive through a pull request and need the `validate` check (CI) to pass. Force pushes and deletion of `main` are blocked. The owner can merge without a second approval.
+- Vulnerabilities are reported privately, see [`SECURITY.md`](SECURITY.md).
 
 ---
 

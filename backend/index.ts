@@ -41,10 +41,10 @@ guard.track(io);
 setupSocketHandlers(io);
 
 io.on("connection", (socket) => {
-  logger.info(`User connected: ${socket.id}`);
+  logger.debug(`User connected: ${socket.id}`);
 
   socket.on("disconnect", () => {
-    logger.info(`User disconnected: ${socket.id}`);
+    logger.debug(`User disconnected: ${socket.id}`);
   });
 });
 

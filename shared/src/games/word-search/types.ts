@@ -1,5 +1,5 @@
-/** Adding a language later is one entry here, one word file in `words/` and one list in `blocklist.ts`. */
-export const WORD_LANGUAGES = ['en', 'it'] as const;
+/** Adding a language later is one entry here, one word file in `words/` and one list in the server's `wordSearchBlocklist.ts` (see docs/ADDING_A_LANGUAGE.md). */
+export const WORD_LANGUAGES = ['en', 'it', 'fr'] as const;
 
 export type WordLanguage = (typeof WORD_LANGUAGES)[number];
 

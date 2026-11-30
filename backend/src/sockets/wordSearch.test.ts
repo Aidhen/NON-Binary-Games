@@ -684,6 +684,32 @@ describe('a room that plays the Word Search', () => {
       expect(rooms.get(roomId)!.wordSearchRequest).toBeNull();
     });
 
+    it('keeps the request, without the yes of a player who agreed and left, when the yes that are left are not a majority', async () => {
+      const { roomId, first, second, firstAlias, secondAlias } = await twoWithAWord();
+      const third = await connect();
+      const fourth = await connect();
+      await join(third, roomId);
+      await join(fourth, roomId);
+      // Waited for on the client that is listened to next: each client gets its own copy, in its own time.
+      let told = next(second, 'word-search:request');
+      second.emit('restart-game', 'hard');
+      await told;
+      told = next(second, 'word-search:request');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'hard' } });
+      expect((await told)?.agree).toEqual([secondAlias, firstAlias]);
+      const { started } = watch(second);
+      told = next(second, 'word-search:request');
+
+      first.disconnect();
+
+      // One yes out of three is not a majority: nothing is made, and the others see the count go down.
+      await expect(told).resolves.toEqual({ change: { kind: 'restart', difficulty: 'hard' }, by: secondAlias, agree: [secondAlias] });
+      await flush(second);
+      expect(started).not.toHaveBeenCalled();
+      expect(rooms.get(roomId)!.wordSearchRequest?.agree.size).toBe(1);
+      expect(gameOf(roomId).found.size).toBe(1);
+    });
+
     it('is dropped when the last word is found, and a restart after the win needs no vote', async () => {
       const { roomId, first, second } = await twoWithAWord();
       const asked = next(first, 'word-search:request');
@@ -810,6 +836,56 @@ describe('a room that plays the Word Search', () => {
 
       expect(started).toHaveBeenCalledTimes(2);
       expect(gameOf(roomId).language).toBe('en');
+    });
+  });
+
+  describe('with a budget of restarts that is used up when the room agrees', () => {
+    beforeAll(async () => {
+      await stopServer();
+      await startServer({ restart: 1 });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      clients.splice(0).forEach((client) => client.disconnect());
+    });
+
+    it('applies the change when a player agrees again once the budget is back, with no new question', async () => {
+      // The budget is a window of a minute of the clock of the server: fixed here, so that no test depends on how long it takes.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(2_000_000);
+      const roomId = randomUUID();
+      const first = await connect();
+      const second = await connect();
+      await openWordSearch(first, roomId);
+      await join(second, roomId);
+      // With no word found a restart needs no yes: it spends the only restart of the window.
+      const restarted = next(second, 'game-started');
+      second.emit('restart-game', 'hard');
+      await restarted;
+      first.emit('word-search:select', { from: CAT[0], to: CAT[1] });
+      await flush(first);
+      const asked = next(first, 'word-search:request');
+      second.emit('restart-game', 'expert');
+      await asked;
+      const started = vi.fn();
+      second.on('game-started', started);
+
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'expert' } });
+      await flush(first);
+      await flush(second);
+
+      // The room has its majority and the budget is gone: the board stays, and the request waits.
+      expect(started).not.toHaveBeenCalled();
+      expect(rooms.get(roomId)!.wordSearchRequest?.agree.size).toBe(2);
+      expect(gameOf(roomId).difficulty).toBe('hard');
+
+      vi.setSystemTime(2_000_000 + restartLimit.windowMs + 1);
+      const applied = next(second, 'game-started');
+      first.emit('word-search:agree', { change: { kind: 'restart', difficulty: 'expert' } });
+
+      expect(asWordSearch(await applied)).toMatchObject({ difficulty: 'expert', found: [] });
+      expect(rooms.get(roomId)!.wordSearchRequest).toBeNull();
     });
   });
 });

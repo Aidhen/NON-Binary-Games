@@ -6,6 +6,7 @@ import { Dropdown, DropdownOption } from './Dropdown';
 const SUPPORTED_LANGUAGES: DropdownOption<Language>[] = [
   { value: 'en', label: 'English' },
   { value: 'it', label: 'Italiano' },
+  { value: 'fr', label: 'Français' },
 ];
 
 export function LanguageSelector() {

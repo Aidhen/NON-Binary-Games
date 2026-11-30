@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIFFICULTIES, MEMORY_HAND_MS, MEMORY_MISMATCH_MS, getMemoryLevel } from '@nbg/shared';
 import type { MemoryGame } from './roomStore';
-import { closeHandOf, createMemory, flipCard, memoryStarted } from './memory';
+import { closeHandOf, createMemory, flipCard, memoryStarted, memorySync } from './memory';
 
 /** A beginner deck whose faces are known: pairs of 0, 1, 2... side by side (0 0 1 1 2 2...), no luck involved. */
 const deckOfPairs = (): MemoryGame => {
@@ -235,5 +235,40 @@ describe('memoryStarted', () => {
     // The deck is not in the payload under any name.
     expect(JSON.stringify(told)).not.toContain('deck');
     expect(JSON.stringify(told)).not.toContain('locks');
+  });
+});
+
+describe('memorySync', () => {
+  it('tells the locks that are still running with the time they have left, and the table of a newcomer besides', () => {
+    const game = deckOfPairs();
+    flipCard(game, 'p1', 'ana', 0, T0);
+    flipCard(game, 'p1', 'ana', 2, T0);
+    flipCard(game, 'p2', 'bo', 4, T0);
+
+    expect(memorySync(game, T0 + 200)).toEqual({
+      ...memoryStarted(game, T0 + 200),
+      locked: [{ index: 0, face: 0, closesInMs: MEMORY_MISMATCH_MS - 200 }, { index: 2, face: 1, closesInMs: MEMORY_MISMATCH_MS - 200 }],
+    });
+  });
+
+  it('leaves out a lock and a hand that ran out, though the server has not forgotten them yet', () => {
+    const game = deckOfPairs();
+    flipCard(game, 'p1', 'ana', 0, T0);
+    flipCard(game, 'p1', 'ana', 2, T0);
+    flipCard(game, 'p2', 'bo', 4, T0);
+
+    const told = memorySync(game, T0 + MEMORY_HAND_MS);
+
+    expect(told.locked).toEqual([]);
+    expect(told.open).toEqual([]);
+  });
+
+  it('tells a table of locks that is empty when nothing was mismatched, and no deck', () => {
+    const game = deckOfPairs();
+
+    const told = memorySync(game, T0);
+
+    expect(told.locked).toEqual([]);
+    expect(JSON.stringify(told)).not.toContain('deck');
   });
 });

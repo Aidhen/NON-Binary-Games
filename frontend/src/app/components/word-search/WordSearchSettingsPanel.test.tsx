@@ -18,6 +18,7 @@ describe('WordSearchSettingsPanel', () => {
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Italiano' })).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByRole('button', { name: 'Italiano' })).toHaveAttribute('lang', 'it');
+    expect(screen.getByRole('button', { name: 'Français' })).toHaveAttribute('lang', 'fr');
     expect(screen.getByText('wordSearch.languageHint')).toBeInTheDocument();
   });
 
@@ -27,6 +28,14 @@ describe('WordSearchSettingsPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Italiano' }));
 
     expect(onLanguageChange).toHaveBeenCalledWith('it');
+  });
+
+  it('asks for French too, and for each language the contract has', () => {
+    const { onLanguageChange } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+
+    expect(onLanguageChange).toHaveBeenCalledWith('fr');
   });
 
   it('asks for the level that is picked', () => {

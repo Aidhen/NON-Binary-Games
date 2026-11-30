@@ -28,3 +28,10 @@ export interface MemoryCardShown {
 export interface MemoryCardOpen extends MemoryCardShown {
   closesInMs: number;
 }
+
+/** A card face up after a mismatch, with how long it has before it turns back and can be flipped again (see MEMORY_MISMATCH_MS). */
+export interface MemoryCardLocked {
+  index: number;
+  face: number;
+  closesInMs: number;
+}

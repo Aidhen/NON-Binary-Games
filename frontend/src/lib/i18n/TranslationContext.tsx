@@ -3,10 +3,11 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { en, Translations } from '@/locales/en';
 import { it } from '@/locales/it';
+import { fr } from '@/locales/fr';
 
-export type Language = 'en' | 'it';
+export type Language = 'en' | 'it' | 'fr';
 
-const dictionaries: Record<Language, Translations> = { en, it };
+const dictionaries: Record<Language, Translations> = { en, it, fr };
 
 interface TranslationContextType {
   t: (path: string) => string;

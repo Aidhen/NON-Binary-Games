@@ -265,7 +265,7 @@ describe('wordSearchLanguageArgsSchema', () => {
     expect(wordSearchLanguageArgsSchema.safeParse([{ language }]).success).toBe(true);
   });
 
-  it.each(['fr', 'EN', 'it ', '', 0, null, undefined, ['en']])('rejects %j as the language', (language) => {
+  it.each(['de', 'EN', 'it ', 'fr ', '', 0, null, undefined, ['en']])('rejects %j as the language', (language) => {
     expect(wordSearchLanguageArgsSchema.safeParse([{ language }]).success).toBe(false);
   });
 

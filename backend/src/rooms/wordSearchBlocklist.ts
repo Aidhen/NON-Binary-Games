@@ -6,7 +6,7 @@ const decode = (scrambled: string): string[] => scrambled.replace(/[A-Z]/g, lett
 
 /**
  * Words the random filler letters must never spell, in any of the 8 directions: slurs, insults, sexual and violent
- * words. They are matched against the whole grid, whatever the language of the puzzle (see `FORBIDDEN`), and
+ * words. They are matched against the whole grid, whatever the language of the puzzle (see `FORBIDDEN`). They are written in the A-Z alphabet of the grid (no accents: NEGRE, PEDALE), and
  * nobody sees this list, and it stays on the server (it is not in `@nbg/shared`, which the page downloads): it only keeps the grid calm. 4 letters or more, so that short strings do not turn up by
  * chance all the time. One entry per language, as in `WORD_LANGUAGES`. To add a word, scramble it with ROT13 (`echo WORD | tr 'A-Za-z' 'N-ZA-Mn-za-m'`).
  */
@@ -33,6 +33,17 @@ export const BLOCKLIST: Record<WordLanguage, readonly string[]> = {
     ...decode('HPPVQV NZZNMMN ANMVFGN ANMVFGV UVGYRE'),
     // fascism
     ...decode('SNFPVFGN SNFPVFGV SNFPVFZB SNFPVB QHPR ZHFFBYVAV FINFGVPN'),
+  ],
+  fr: [
+    // slurs and insults
+    ...decode('CHGNVA CHGNVAF CHGR CHGRF FNYBCR FNYBCRF FNYBCNEQ RAPHYR RAPHYRF RAPHYRE PBAANEQ PBAANEQF PBAANFFR PBAAREVR ONGNEQ ONGNEQF CRQNYR CRQNYRF GNCRGGR GNCRGGRF GNEYBHMR TBHVAR TBHVARF SVBGGR'),
+    ...decode('ARTER ARTERF ARTERFFR OBHTABHYR OVPBG ENGBA LBHCVA LBHCVAR PERGVA QROVYR ZBATBY ZBATBYR CBHSVNFFR PUVNFFR'),
+    // sexual and crude
+    ...decode('ZREQR ZREQRF ZREQRHK OBEQRY SBHGER OVGR OVGRF PBHVYYR PBHVYYRF AVDHRE ONVFRE ONVFR PUNGGR PUVRE PUVBGGR OENAYRE OENAYRHE FHPRHFR SRYYNGVBA FBQBZVR CBEAB FRKR'),
+    // violence and hate
+    ...decode('GHRE ZRHEGER NFFNFFVA IVBYRHE IVBYRE ANMV ANMVF UVGYRE'),
+    // fascism
+    ...decode('SNFPVFGR SNFPVFGRF SNFPVFZR CRGNVA ZHFFBYVAV'),
   ],
 };
 

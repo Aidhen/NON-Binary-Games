@@ -1,7 +1,7 @@
 import type { SudokuPuzzle, Difficulty } from './games/sudoku/types';
 import type { TakuzuGrid } from './games/takuzu/types';
 import type { FlowerCellChange, FlowerGrid, FlowerStatus } from './games/flower-field/types';
-import type { MemoryCardMatched, MemoryCardOpen, MemoryCardShown } from './games/memory/types';
+import type { MemoryCardLocked, MemoryCardMatched, MemoryCardOpen, MemoryCardShown } from './games/memory/types';
 import type { WordLanguage, WordSearchGrid } from './games/word-search/types';
 import type { Emote } from './emotes';
 import type { GameId } from './games';
@@ -146,6 +146,15 @@ export interface MemoryStartedPayload {
 }
 
 /**
+ * The table of a Memory as it is now, for the player whose flip was refused: the same as what a newcomer learns, plus
+ * the cards locked after a mismatch with the time they have left. Their faces were told to the whole room when the
+ * pair was flipped, so this says nothing a player in the room does not know already.
+ */
+export interface MemorySyncPayload extends MemoryStartedPayload {
+  locked: MemoryCardLocked[];
+}
+
+/**
  * What the players are told when a game opens or restarts, and the one who joins a room that is playing it.
  * `game` says which one it is: the page of a game ignores the start of any other.
  */
@@ -187,6 +196,8 @@ export interface ServerToClientEvents {
   "memory:mismatched": (data: { indices: [number, number] }) => void;
   /** The player who held this card face up left the room: it turns back. */
   "memory:closed": (data: { index: number }) => void;
+  /** Sent only to the player whose `memory:flip` was refused (the card is matched, held, locked, or the game is over): the table as the server has it, so the page drops what its own timers got wrong. */
+  "memory:sync": (data: MemorySyncPayload) => void;
   "emote-received": (data: { alias: string; emote: Emote }) => void;
   /** Sent to the player who has just joined: the alias that is theirs in the list of players. */
   "joined-as": (alias: string) => void;

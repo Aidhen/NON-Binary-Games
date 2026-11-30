@@ -8,7 +8,7 @@ import { createKeyedRateLimiter, createRateLimiter } from "./rateLimiter";
 import { RoomStore } from "../rooms/roomStore";
 import type { GridGame, RoomGame, RoomState, SudokuGame, TakuzuGame, ValueGridGame } from "../rooms/roomStore";
 import { createFlowerField, flowerFieldStarted, isRevealable, minesOf, revealCell, setExplosive, toggleFlag } from "../rooms/flowerField";
-import { closeHandOf, createMemory, flipCard, memoryStarted } from "../rooms/memory";
+import { closeHandOf, createMemory, flipCard, memoryStarted, memorySync } from "../rooms/memory";
 import { askForChange, createWordSearch, isAgreed, needsAgreement, replacedTooSoon, sameChange, selectWord, snapshotRequest, wordSearchStarted } from "../rooms/wordSearch";
 import { assignProfile, colorIsFree, snapshotPlayers } from "../rooms/profiles";
 import { chosenGame, snapshotLobby, wantsTable } from "../rooms/lobby";
@@ -860,8 +860,13 @@ export const setupSocketHandlers = (io: GameServer) => {
 
       if (index >= game.deck.length) return;
 
-      const result = flipCard(game, socket.data.playerId, alias, index, Date.now());
-      if (!result) return;
+      const now = Date.now();
+      const result = flipCard(game, socket.data.playerId, alias, index, now);
+      // Refused: only the sender hears it, with the table as it is, so a page whose timers drifted converges.
+      if (!result) {
+        socket.emit("memory:sync", memorySync(game, now));
+        return;
+      }
 
       room.played = true;
       const channel = io.to(channelOf(roomId));

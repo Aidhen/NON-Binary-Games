@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MEMORY_HAND_MS, MEMORY_MISMATCH_MS, getMemoryLevel } from '@nbg/shared';
-import type { DifficultyLevel, GameStartedPayload, MemoryCardMatched, MemoryCardShown } from '@nbg/shared';
+import type { DifficultyLevel, GameStartedPayload, MemoryCardLocked, MemoryCardMatched, MemoryCardShown, MemoryStartedPayload, MemorySyncPayload } from '@nbg/shared';
 import { MemoryBoardUI } from './MemoryBoardUI';
 import type { MemoryHeld } from './MemoryBoardUI';
 import { ServerLoader } from '../loader/ServerLoader';
@@ -20,7 +20,7 @@ import { useEmotes } from '@/lib/useEmotes';
 import { useHighlight } from '@/lib/useHighlight';
 import { usePlayers } from '@/lib/usePlayers';
 
-/** How long a tap waits for the server before the card stops looking pressed: a flip the server refuses gets no answer. */
+/** How long a tap waits for the server before the card stops looking pressed: a flip the server refuses answers with `memory:sync`, and this is the time to wait for it. */
 export const PENDING_MS = 1500;
 /** How long a pair that was just found celebrates: the turn, the pulse and the stars. */
 export const CELEBRATE_MS = 1200;
@@ -93,9 +93,8 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
     const keepHeld = (index: number, closesInMs: number) => later(`hold-${index}`, closesInMs, () => turnBack(index));
 
     const join = () => { socket.emit('join-room', roomId); };
-    const onGameStarted = (payload: GameStartedPayload) => {
-      // The room can be playing another game: its start is not a table for this page.
-      if (payload.game !== 'memory') return;
+    // The table as the server tells it: when the game opens, and when a flip was refused (`locked` is only in the latter).
+    const showTable = (payload: MemoryStartedPayload, locked: MemoryCardLocked[] = []) => {
       clearTimers();
 
       const faces: Record<number, number> = {};
@@ -106,12 +105,16 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
         held[index] = { alias, closesInMs };
         keepHeld(index, closesInMs);
       }
+      for (const { index, face, closesInMs } of locked) {
+        faces[index] = face;
+        later(`lock-${index}`, closesInMs, () => turnBack(index));
+      }
       setTable({
         difficulty: payload.difficulty,
         cards: payload.cards,
         faces,
         matched: new Set(payload.matched.map(({ index }: MemoryCardMatched) => index)),
-        locked: new Set(),
+        locked: new Set(locked.map(({ index }) => index)),
         held,
         celebrating: new Set(),
         pending: null,
@@ -119,6 +122,14 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
         won: payload.cards > 0 && payload.matched.length >= payload.cards,
       });
     };
+
+    const onGameStarted = (payload: GameStartedPayload) => {
+      // The room can be playing another game: its start is not a table for this page.
+      if (payload.game !== 'memory') return;
+      showTable(payload);
+    };
+
+    const onSync = (payload: MemorySyncPayload) => showTable(payload, payload.locked);
 
     const onFlipped = ({ index, face, alias }: MemoryCardShown) => {
       setTable((current) => {
@@ -154,6 +165,7 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
     socket.on('memory:matched', onMatched);
     socket.on('memory:mismatched', onMismatched);
     socket.on('memory:closed', onClosed);
+    socket.on('memory:sync', onSync);
     socket.on('game-won', onWon);
 
     // The room opened this game before this page was here: joining again is how the server tells it the table.
@@ -167,6 +179,7 @@ export function MemoryContainer({ roomId }: Readonly<{ roomId: string }>) {
       socket.off('memory:matched', onMatched);
       socket.off('memory:mismatched', onMismatched);
       socket.off('memory:closed', onClosed);
+      socket.off('memory:sync', onSync);
       socket.off('game-won', onWon);
       clearTimers();
     };

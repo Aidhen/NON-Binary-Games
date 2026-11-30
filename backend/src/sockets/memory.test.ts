@@ -6,7 +6,7 @@ import { Server } from 'socket.io';
 import Client from 'socket.io-client';
 import type { Socket as ClientSocket } from 'socket.io-client';
 import { MEMORY_HAND_MS, MEMORY_MISMATCH_MS, getMemoryLevel } from '@nbg/shared';
-import type { ClientToServerEvents, MemoryStartedPayload, ServerToClientEvents } from '@nbg/shared';
+import type { ClientToServerEvents, MemoryStartedPayload, MemorySyncPayload, ServerToClientEvents } from '@nbg/shared';
 import { setupSocketHandlers, reconnectGrace, rooms, eventLimit, roomCreationLimit, restartLimit, boardGenerationLimit, clientBoardGenerationLimit, voteLimit } from './event';
 import type { MemoryGame } from '../rooms/roomStore';
 
@@ -302,6 +302,89 @@ describe('a room that plays the Memory', () => {
       expect(flipped).not.toHaveBeenCalled();
     });
 
+    describe('a flip that is refused', () => {
+      it('answers only the sender, with the table as it is, for a card that is held', async () => {
+        const { roomId, first, second } = await twoPlayers();
+        first.emit('memory:flip', { index: 0 });
+        await flush(first);
+        const toSecond = next(second, 'memory:sync');
+        const toFirst = collect(first, 'memory:sync');
+
+        second.emit('memory:flip', { index: 0 });
+
+        const table: MemorySyncPayload = await toSecond;
+        const firstAlias = rooms.get(roomId)!.aliases.get((first.auth as { playerId: string }).playerId);
+        expect(table).toEqual({ game: 'memory', difficulty: 'easy', cards: 8, matched: [], open: [{ index: 0, face: 0, alias: firstAlias, closesInMs: expect.any(Number) }], locked: [] });
+        await flush(first);
+        expect(toFirst).toHaveLength(0);
+      });
+
+      it('tells the cards that are locked, with the time they have left, and none that ran out', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(1_000_000);
+        const { first, second } = await twoPlayers();
+        first.emit('memory:flip', { index: 0 });
+        first.emit('memory:flip', { index: 2 });
+        await flush(first);
+
+        vi.setSystemTime(1_000_000 + 200);
+        const early = next(second, 'memory:sync');
+        second.emit('memory:flip', { index: 0 });
+        expect((await early).locked).toEqual([
+          { index: 0, face: 0, closesInMs: MEMORY_MISMATCH_MS - 200 },
+          { index: 2, face: 1, closesInMs: MEMORY_MISMATCH_MS - 200 },
+        ]);
+
+        // The lock is over: it is not in the answer any more, and the card second holds now is.
+        vi.setSystemTime(1_000_000 + MEMORY_MISMATCH_MS + 1);
+        second.emit('memory:flip', { index: 4 });
+        await flush(second);
+        const late = next(first, 'memory:sync');
+        first.emit('memory:flip', { index: 4 });
+        const table = await late;
+        expect(table.locked).toEqual([]);
+        expect(table.open.map(({ index }) => index)).toEqual([4]);
+      });
+
+      it('answers for a matched card and after the game is won, and says nothing about a place that is not on the table', async () => {
+        const { first, second } = await twoPlayers(1);
+        const won = next(second, 'game-won');
+        first.emit('memory:flip', { index: 0 });
+        first.emit('memory:flip', { index: 1 });
+        await won;
+        const table = next(second, 'memory:sync');
+        const seen = collect(second, 'memory:sync');
+
+        second.emit('memory:flip', { index: 0 });
+        expect((await table).matched).toEqual([{ index: 0, face: 0 }, { index: 1, face: 0 }]);
+
+        second.emit('memory:flip', { index: 99 });
+        await flush(second);
+        expect(seen).toHaveLength(1);
+      });
+    });
+
+    it('drops the flips of a socket that sends too many, and answers none of them', async () => {
+      // The window of the limit does not move with the clock fixed, so the count cannot depend on how long the test takes.
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(1_000_000);
+      eventLimit.max = 3;
+      const flooder = await connect();
+      eventLimit.max = Number.POSITIVE_INFINITY;
+      const roomId = randomUUID();
+      await openMemory(flooder, roomId);
+      withKnownDeck(roomId);
+      const flipped = collect(flooder, 'memory:flipped');
+      const synced = collect(flooder, 'memory:sync');
+
+      // 3 events per window: the join and the vote used two, so one flip gets through. The others are not answered, not even by a sync.
+      for (const index of [0, 2, 4, 6]) flooder.emit('memory:flip', { index });
+      await flush(flooder);
+
+      expect(flipped.map(({ index }) => index)).toEqual([0]);
+      expect(synced).toHaveLength(0);
+    });
+
     it('wins when the last pair is found, and does not take more flips after it', async () => {
       const { roomId, first, second } = await twoPlayers(2);
       const won = vi.fn();
@@ -342,6 +425,21 @@ describe('a room that plays the Memory', () => {
       const flipped = next(second, 'memory:flipped');
       second.emit('memory:flip', { index: 6 });
       expect(await flipped).toMatchObject({ index: 6 });
+    });
+
+    it('puts the card back down for a player who comes in later too: nobody is told it is held', async () => {
+      const { roomId, first, second } = await twoPlayers();
+      first.emit('memory:flip', { index: 6 });
+      await flush(first);
+      const closed = next(second, 'memory:closed');
+      first.disconnect();
+      await closed;
+
+      const newcomer = await connect();
+      const started = next(newcomer, 'game-started');
+      newcomer.emit('join-room', roomId);
+
+      expect(asMemory(await started).open).toEqual([]);
     });
 
     it('tells nothing when they held no card, and keeps the card of the ones who stay', async () => {
@@ -464,6 +562,25 @@ describe('a room that plays the Memory', () => {
       expect(gameOf(roomId).matched.size).toBe(0);
       expect(gameOf(roomId).hands.size).toBe(0);
       expect(rooms.get(roomId)?.played).toBe(false);
+    });
+
+    it('after a win, a new deck takes flips again and the old matched pairs are gone', async () => {
+      const { roomId, first, second } = await twoPlayers(1);
+      const won = next(second, 'game-won');
+      first.emit('memory:flip', { index: 0 });
+      first.emit('memory:flip', { index: 1 });
+      await won;
+      expect(gameOf(roomId).status).toBe('won');
+
+      const restarted = next(second, 'game-started');
+      first.emit('restart-game', 'easy');
+      expect(asMemory(await restarted)).toMatchObject({ matched: [], open: [] });
+      expect(gameOf(roomId).status).toBe('playing');
+      withKnownDeck(roomId);
+
+      const flipped = next(second, 'memory:flipped');
+      second.emit('memory:flip', { index: 0 });
+      expect(await flipped).toMatchObject({ index: 0, face: 0 });
     });
 
     it('does not spend the budget of boards: a deck is a shuffle', async () => {

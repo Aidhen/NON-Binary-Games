@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DIARY, DIARY_TYPES } from '@/locales/diary';
 import DiaryPage from './page';
 
-const { language } = vi.hoisted(() => ({ language: { current: 'en' as 'en' | 'it' } }));
+const { language } = vi.hoisted(() => ({ language: { current: 'en' as 'en' | 'it' | 'fr' } }));
 
 vi.mock('@/lib/i18n/TranslationContext', () => ({
   useTranslation: () => ({ t: (key: string) => key, language: language.current }),
@@ -18,11 +18,11 @@ describe('the entries of the diary', () => {
     expect(new Set(DIARY.map((entry) => entry.id)).size).toBe(DIARY.length);
   });
 
-  it.each(DIARY)('$id is complete in both languages and dated', (entry) => {
+  it.each(DIARY)('$id is complete in every language and dated', (entry) => {
     expect(DIARY_TYPES).toContain(entry.type);
     expect(entry.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Number.isNaN(Date.parse(entry.date))).toBe(false);
-    for (const text of [entry.en, entry.it]) {
+    for (const text of [entry.en, entry.it, entry.fr]) {
       expect(text.title.trim()).not.toBe('');
       expect(text.summary.trim()).not.toBe('');
       expect(text.body.length).toBeGreaterThan(0);
@@ -98,6 +98,13 @@ describe('DiaryPage', () => {
     render(<DiaryPage />);
 
     expect(screen.getByText(newestFirst[0].it.title)).toBeInTheDocument();
+  });
+
+  it('writes them in French when the page is in French', () => {
+    language.current = 'fr';
+    render(<DiaryPage />);
+
+    expect(screen.getByText(newestFirst[0].fr.title)).toBeInTheDocument();
   });
 
   it('always shows who is behind the game, under the list', () => {

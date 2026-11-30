@@ -5,7 +5,7 @@ How to add and maintain the entries of the **Diary** page. Written for whoever u
 ## Where things are
 
 - Entries: `frontend/src/locales/diary.ts`. This is the only file to edit to add, change or remove one.
-- The fixed "Who is behind it" box: the `diary.about1` to `diary.about3` strings in `frontend/src/locales/en.ts` and `it.ts`. It is edited by hand and is not part of the release routine.
+- The fixed "Who is behind it" box: the `diary.about1` to `diary.about3` strings in `frontend/src/locales/en.ts`, `it.ts` and `fr.ts`. It is edited by hand and is not part of the release routine.
 - The page: `frontend/src/app/diary/page.tsx`. It sorts the entries by date (newest first), filters them by type and shows them closed. It needs no change to publish an entry.
 
 ## An entry
@@ -26,6 +26,11 @@ How to add and maintain the entries of the **Diary** page. Written for whoever u
     summary: 'Parole nascoste da trovare insieme.',
     body: ['Primo paragrafo.', 'Secondo paragrafo.'],
   },
+  fr: {
+    title: 'Mots mêlés, le quatrième jeu',
+    summary: 'Des mots cachés à trouver ensemble.',
+    body: ['Premier paragraphe.', 'Deuxième paragraphe.'],
+  },
 }
 ```
 
@@ -39,7 +44,7 @@ How to add and maintain the entries of the **Diary** page. Written for whoever u
 | `summary` | yes                 | One line, about 80 characters at most. Shown on the closed entry      |
 | `body`    | yes                 | One string per paragraph. Plain text: no Markdown, no HTML            |
 
-Both languages are always filled in. Italian is written first; English is a faithful translation, not a rewrite.
+All three languages (`en`, `it`, `fr`) are always filled in. Italian is written first; English and French are faithful translations, not rewrites.
 
 ## Writing rules
 
@@ -68,7 +73,7 @@ Keep at most **five `upcoming` entries** at a time, so that the page stays hones
 1. Read the merged PRs since the last `released` entry.
 2. For each change players can see, update the matching `upcoming` entry or add a `released` one.
 3. Skip internal work (refactors, tests, CI, dependencies) unless players notice the difference.
-4. Fill in `it` first, then `en`.
+4. Fill in `it` first, then `en` and `fr`.
 5. Check that `version` is the released one.
 6. Leave the "Who is behind it" strings and the existing `behind-the-scenes` entries as they are.
 7. The tests next to the page (`frontend/src/app/diary/page.test.tsx`) check that every entry is complete: `npx vitest run frontend/src/app/diary`.

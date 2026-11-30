@@ -1,6 +1,6 @@
 # (non)BinaryGames
 
-Casual games to play together in real time (today: Sudoku, Takuzu, Flower Field and Word Search, chosen by vote at the table of a room). People open a room, share the link and play. No accounts, no scores, no timers. The audience includes queer couples and friend groups who are here for a calm, safe space, so player safety and privacy weigh more than features.
+Casual games to play together in real time (today: Sudoku, Takuzu, Flower Field, Word Search and Memory, chosen by vote at the table of a room). People open a room, share the link and play. No accounts, no scores, no timers. The audience includes queer couples and friend groups who are here for a calm, safe space, so player safety and privacy weigh more than features.
 
 This is a personal project with a single owner, who also uses it to learn Node.js. It is not a portfolio piece. The README is for developers: how the project works, how to run it and what comes next, in technical language but without showcasing. Everything meant for players (games, pages, news) lives on the site and in the Diary, not in the README.
 
@@ -16,13 +16,14 @@ npm workspaces monorepo, TypeScript everywhere.
 Where things are, so nobody has to explore the repo to find them (tests sit next to their file as `*.test.ts(x)`):
 
 - Contract: `shared/src/schemas.ts` (zod schemas, event types), `shared/src/games.ts` (the closed list of game ids), `shared/src/emotes.ts`, `shared/src/players.ts`.
-- Game engines: one folder per game in `shared/src/games/` (`sudoku/`, `takuzu/`, `flower-field/`, `word-search/`), each with its generator, validator and types.
-- Server: `backend/src/server.ts` (HTTP, CORS, health check, shutdown), `backend/src/sockets/event.ts` (every socket handler), `safeHandler.ts`, `rateLimiter.ts`, `connectionLimits.ts` in the same folder, `backend/src/rooms/roomStore.ts` (with the per-game room state next to it: `lobby.ts`, `profiles.ts`, `flowerField.ts`, `wordSearch.ts`), `backend/src/logger.ts`. Hosting: `render.yaml`.
+- Game engines: one folder per game in `shared/src/games/` (`sudoku/`, `takuzu/`, `flower-field/`, `word-search/`, `memory/`), each with its generator, validator and types.
+- Server: `backend/src/server.ts` (HTTP, CORS, health check, shutdown), `backend/src/sockets/event.ts` (every socket handler), `safeHandler.ts`, `rateLimiter.ts`, `connectionLimits.ts` in the same folder, `backend/src/rooms/roomStore.ts` (with the per-game room state next to it: `lobby.ts`, `profiles.ts`, `flowerField.ts`, `wordSearch.ts`, `memory.ts`), `backend/src/logger.ts`. Hosting: `render.yaml`.
 - Pages: `frontend/src/app/page.tsx` (home), `frontend/src/app/play/[roomId]/page.tsx` (room), and `rooms/`, `diary/`, `feedback/`, `privacy/` next to them.
-- Components, under `frontend/src/app/components/`: one folder per game (`sudoku/`, `takuzu/`, `flower-field/`, `word-search/`), `games/` (the registry, covers, previews and the board styles shared by every game), `play/` (toolbar, difficulty picker, end-of-game card), `room/` (table, lobby, wake status), `site/` (header, footer), `players/`, `emotes/`, `loader/`, `ui/`.
+- Components, under `frontend/src/app/components/`: one folder per game (`sudoku/`, `takuzu/`, `flower-field/`, `word-search/`, `memory/`), `games/` (the registry, covers, previews and the board styles shared by every game), `play/` (toolbar, difficulty picker, end-of-game card), `room/` (table, lobby, wake status), `site/` (header, footer), `players/`, `emotes/`, `loader/`, `ui/`.
+- Adding a game touches about a dozen places: the checklist is `docs/ADDING_A_GAME.md`. Adding a language is `docs/ADDING_A_LANGUAGE.md`.
 - Artwork: `art/src/logo/`, `art/src/emotes/`, `art/src/memory/` (SVG sources of the cards in `svg/`).
 - Client plumbing, under `frontend/src/lib/`: `socket.ts`, `storage.ts`, `playerId.ts`, `securityHeaders.ts`, the `use*.ts` hooks, `i18n/`.
-- Strings: `frontend/src/locales/en.ts` and `it.ts`. Diary entries: `frontend/src/locales/diary.ts` (rules in `docs/DIARY.md`).
+- Strings: `frontend/src/locales/en.ts`, `it.ts` and `fr.ts`. Diary entries: `frontend/src/locales/diary.ts` (rules in `docs/DIARY.md`).
 
 ## Commands
 

@@ -7,8 +7,9 @@ services:
     runtime: node
     plan: free
     rootDir: backend
-    # From the root of the repository: the backend needs the workspace of shared, and the lockfile decides the versions.
-    buildCommand: cd .. && npm ci --ignore-scripts
+    # From the root of the repository: the backend bundles the workspace of shared, and the lockfile decides the versions.
+    # --include=dev because NODE_ENV=production would skip esbuild, which only the build needs. The result is backend/dist.
+    buildCommand: cd .. && npm ci --ignore-scripts --include=dev && npm run build --workspace=backend
     startCommand: npm start
     healthCheckPath: /healthz
     envVars:

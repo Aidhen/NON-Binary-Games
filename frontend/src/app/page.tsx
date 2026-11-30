@@ -44,7 +44,7 @@ export default function Home() {
         </div>
         {/* On a phone the large logo would only push the page down: the small one in the header is enough. */}
         <div className="hidden shrink-0 md:block">
-          <LogoMark size={320} cheeks sparkle />
+          <LogoMark size={320} cheeks />
         </div>
       </section>
 

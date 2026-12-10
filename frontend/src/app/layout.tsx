@@ -7,6 +7,7 @@ import { TranslationProvider } from "@/lib/i18n/TranslationContext";
 import { FocusModeProvider } from "@/lib/focusMode";
 import { SiteHeader } from "./components/site/SiteHeader";
 import { SiteFooter } from "./components/site/SiteFooter";
+import { Analytics } from "@vercel/analytics/next";
 
 // The face of everything that is read: plain and wide open, next to the round one of the titles.
 const inter = Inter({
@@ -62,6 +63,7 @@ export default function RootLayout({
             </FocusModeProvider>
           </ThemeProvider>
         </TranslationProvider>
+        <Analytics />
       </body>
     </html>
   );

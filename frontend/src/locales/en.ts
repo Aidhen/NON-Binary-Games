@@ -424,14 +424,14 @@ export const en = {
     title: "Privacy",
     lead: "What the site keeps, where and for how long. In short: very little.",
     browserTitle: "In your browser",
-    browserText: "The site saves up to three things in your browser's localStorage: an anonymous code, made up at random, that lets you keep your name and color when you come back to a room, the theme you picked, and whether the flowers of the Flower Field grow at the end. No cookies, no statistics, no ads, no scripts from other sites: even the fonts come from the site itself. You can delete everything at any time from your browser settings.",
+    browserText: "The site saves up to three things in your browser's localStorage: an anonymous code, made up at random, that lets you keep your name and color when you come back to a room, the theme you picked, and whether the flowers of the Flower Field grow at the end. No cookies, no ads: even the fonts come from the site itself. To understand how many people stop by and work out when a paid plan is needed, the site counts visits with Vercel Web Analytics, without cookies: page visited (without the room code), referrer, country, device and browser. You can delete everything at any time from your browser settings.",
     serverTitle: "On the server",
     serverText: "Rooms live only in the memory of the server: the board, the moves, the notes, the animal names and the colors. An empty room disappears after ten minutes, and all of them disappear when the server restarts. Your IP address is only used to count open connections, to keep away whoever wants to overload the game: it stays in memory and does not end up in the logs of the game.",
     hostingTitle: "Who hosts the site",
     hostingText: "The site is hosted by Vercel, the server by Render, and the answers of the feedback form are kept on GitHub. To know how they handle data, read their privacy policies:",
     feedbackTitle: "The feedback form",
     feedbackText: "The form only sends the answers you choose from the lists: no free text, no contact, nothing about you. They are stored as issues in a private GitHub repository that only the developer can open, and they stay there to help improve the game: they say nothing about who sent them. Your IP address is used only in the memory of the server to limit how many reports can be sent, and it is never stored, written to the logs or sent to GitHub.",
-    updated: "Last updated: 26 November 2026"
+    updated: "Last updated: 23 December 2026"
   },
   diary: {
     title: "Diary",

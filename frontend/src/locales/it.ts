@@ -426,14 +426,14 @@ export const it: Translations = {
     title: "Privacy",
     lead: "Cosa tiene il sito, dove e per quanto. In breve: pochissimo.",
     browserTitle: "Nel tuo browser",
-    browserText: "Il sito salva al massimo tre cose nel localStorage del browser: un codice anonimo, generato a caso, che ti fa tenere nome e colore quando rientri in una stanza, il tema che hai scelto e se i fiori del Campo fiorito crescono alla fine. Niente cookie, niente statistiche, niente pubblicità, niente script di altri siti: anche i font arrivano dal sito stesso. Puoi cancellare tutto quando vuoi dalle impostazioni del browser.",
+    browserText: "Il sito salva al massimo tre cose nel localStorage del browser: un codice anonimo, generato a caso, che ti fa tenere nome e colore quando rientri in una stanza, il tema che hai scelto e se i fiori del Campo fiorito crescono alla fine. Niente cookie, niente pubblicità: anche i font arrivano dal sito stesso. Per capire quanta gente passa di qui e valutare quando serve un piano a pagamento, il sito conta le visite con Vercel Web Analytics, senza cookie: pagina visitata (senza il codice della stanza), provenienza, paese, dispositivo e browser. Puoi cancellare tutto quando vuoi dalle impostazioni del browser.",
     serverTitle: "Sul server",
     serverText: "Le stanze vivono solo nella memoria del server: la griglia, le mosse, le note, i nomi di animale e i colori. Una stanza vuota sparisce dopo dieci minuti, e tutte spariscono quando il server si riavvia. L'indirizzo IP serve solo a contare le connessioni aperte, per tenere lontano chi vuole sovraccaricare il gioco: resta in memoria e non finisce nei log del gioco.",
     hostingTitle: "Chi ospita il sito",
     hostingText: "Il sito è ospitato da Vercel, il server da Render e le risposte del modulo di feedback sono conservate su GitHub. Per sapere come trattano i dati, leggi le loro privacy policy:",
     feedbackTitle: "Il modulo di feedback",
     feedbackText: "Il modulo invia solo le risposte che scegli da elenchi: niente testo libero, niente contatti, niente che riguardi te. Vengono salvate come segnalazioni in un repository privato su GitHub che può aprire solo chi sviluppa, e restano lì per aiutare a migliorare il gioco: non dicono niente di chi le ha mandate. L'indirizzo IP viene usato solo nella memoria del server per limitare quante segnalazioni si possono inviare, e non viene mai salvato, scritto nei log né inviato a GitHub.",
-    updated: "Ultimo aggiornamento: 26 novembre 2026"
+    updated: "Ultimo aggiornamento: 23 dicembre 2026"
   },
   diary: {
     title: "Diario",

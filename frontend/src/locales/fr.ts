@@ -428,14 +428,14 @@ export const fr: Translations = {
     title: "Confidentialité",
     lead: "Ce que le site conserve, où et pour combien de temps. En bref : très peu.",
     browserTitle: "Dans ton navigateur",
-    browserText: "Le site enregistre jusqu'à trois choses dans le localStorage de ton navigateur : un code anonyme, inventé au hasard, qui te permet de garder ton nom et ta couleur quand tu reviens dans un salon, le thème que tu as choisi, et si les fleurs du Champ fleuri poussent à la fin. Pas de cookies, pas de statistiques, pas de publicité, pas de scripts venus d'autres sites : même les polices viennent du site lui-même. Tu peux tout effacer à tout moment depuis les réglages de ton navigateur.",
+    browserText: "Le site enregistre jusqu'à trois choses dans le localStorage de ton navigateur : un code anonyme, inventé au hasard, qui te permet de garder ton nom et ta couleur quand tu reviens dans un salon, le thème que tu as choisi, et si les fleurs du Champ fleuri poussent à la fin. Pas de cookies, pas de publicité : même les polices viennent du site lui-même. Pour savoir combien de personnes passent par ici et évaluer quand une offre payante devient nécessaire, le site compte les visites avec Vercel Web Analytics, sans cookies : page visitée (sans le code du salon), provenance, pays, appareil et navigateur. Tu peux tout effacer à tout moment depuis les réglages de ton navigateur.",
     serverTitle: "Sur le serveur",
     serverText: "Les salons ne vivent que dans la mémoire du serveur : la grille, les coups, les notes, les noms d'animaux et les couleurs. Un salon vide disparaît au bout de dix minutes, et tous disparaissent quand le serveur redémarre. Ton adresse IP sert uniquement à compter les connexions ouvertes, pour écarter celles et ceux qui voudraient surcharger le jeu : elle reste en mémoire et n'apparaît pas dans les journaux du jeu.",
     hostingTitle: "Qui héberge le site",
     hostingText: "Le site est hébergé par Vercel, le serveur par Render, et les réponses du formulaire d'avis sont conservées sur GitHub. Pour savoir comment ils traitent les données, lis leurs politiques de confidentialité :",
     feedbackTitle: "Le formulaire d'avis",
     feedbackText: "Le formulaire n'envoie que les réponses que tu choisis dans les listes : pas de texte libre, pas de contact, rien sur toi. Elles sont enregistrées sous forme de tickets dans un dépôt GitHub privé que seule la personne qui développe le jeu peut ouvrir, et elles y restent pour aider à améliorer le jeu : elles ne disent rien de qui les a envoyées. Ton adresse IP n'est utilisée que dans la mémoire du serveur pour limiter le nombre de signalements envoyés, et elle n'est jamais enregistrée, écrite dans les journaux ni envoyée à GitHub.",
-    updated: "Dernière mise à jour : 26 novembre 2026"
+    updated: "Dernière mise à jour : 23 décembre 2026"
   },
   diary: {
     title: "Journal",
